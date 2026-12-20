@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {liveConfiguration,sessionParams,createLiveSession,eventResult,matchesOrder,verifyLiveWebhook} from '../lib/live-payment.js';
+const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_ENABLED:'true',STRIPE_LIVE_KEY:'rk_live_'+'FakeFixture',STRIPE_LIVE_WEBHOOK_SECRET:'whsec_'+'FakeFixture',ESPRAVKI_LIVE_DATABASE_URL:'fake-live-db',DATABASE_URL:'fake-test-db',ESPRAVKI_LIVE_RESEND_API_KEY:'fake-resend',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_READY:'true',ESPRAVKI_LIVE_PRIVACY_READY:'true',ESPRAVKI_LIVE_ACCOUNTING_READY:'true'};
+const order={id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',service:'regional',email:'test@example.invalid',start:true,ack:true,consentVersion:'live-v1',amount:500,sessionId:'cs_live_FakeFixture'};
+const session={id:order.sessionId,livemode:true,url:'https://checkout.stripe.com/c/pay/fake'};
+let calls=0;
+const factory=()=>({checkout:{sessions:{create:async()=>{calls++;return session}}}});
+assert.equal(liveConfiguration(env).ready,true);
+for(const [k,v] of [['VERCEL_ENV','preview'],['ESPRAVKI_LIVE_ENABLED','false'],['STRIPE_LIVE_KEY','rk_test_FakeFixture'],['ESPRAVKI_LIVE_DATABASE_URL',env.DATABASE_URL],['ESPRAVKI_LIVE_ADMIN_READY','false'],['ESPRAVKI_LIVE_PRIVACY_READY','false'],['ESPRAVKI_LIVE_ACCOUNTING_READY','false']]){
+ const bad={...env,[k]:v};assert.equal(liveConfiguration(bad).ready,false);await assert.rejects(createLiveSession(order,bad,factory));
+}
+assert.equal(calls,0);
+const p=sessionParams({...order,amount:1});assert.equal(p.line_items[0].price_data.unit_amount,500);assert.deepEqual(Object.keys(p.metadata).sort(),['order_id','purpose']);assert.throws(()=>sessionParams({...order,ack:false}));
+assert.equal((await createLiveSession(order,env,factory)).id,session.id);assert.equal(calls,1);
+await assert.rejects(createLiveSession(order,env,()=>({checkout:{sessions:{create:async()=>({...session,livemode:false})}}})));
+const event={id:'evt_fixture',livemode:true,type:'checkout.session.completed',data:{object:{livemode:true,id:session.id,metadata:p.metadata,currency:'eur',amount_total:500,payment_status:'paid'}}};
+assert.equal(matchesOrder(eventResult(event),order),true);
+assert.equal(matchesOrder(eventResult(event),{...order,sessionId:'cs_live_Other'}),false);
+assert.equal(eventResult({...event,livemode:false}),null);
+assert.equal(eventResult({...event,data:{object:{...event.data.object,payment_status:'unpaid'}}}),null);
+assert.equal(eventResult({...event,type:'checkout.session.async_payment_failed'}).state,'failed');
+assert.throws(()=>verifyLiveWebhook('raw','bad',env,()=>({webhooks:{constructEvent(){throw Error('Invalid signature')}}})));
+assert.equal(verifyLiveWebhook('raw','valid',env,()=>({webhooks:{constructEvent(){return event}}})).state,'paid');
+console.log('PASS: production guard, test key rejection, database isolation guard, server-side prices, consent, live checkout, webhook signature and order matching');
