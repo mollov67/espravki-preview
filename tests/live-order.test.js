@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {handler,validateOrder} from '../api/live-order.js';
+const order={service:'regional',region:'Ямбол',email:'fake@example.invalid',start:true,ack:true,terms:true,authority:true,subjectType:'person',subject:'0000000000'};
+assert.ok(validateOrder(order));
+for(const b of [{...order,authority:false},{...order,subject:'123'},{...order,region:'invalid'},{...order,terms:false},{...order,service:'invalid'}])assert.equal(validateOrder(b),null);
+assert.ok(validateOrder({...order,subjectType:'name',subject:'0000',name:'Тестово Име Тестово'}));
+assert.equal(validateOrder({...order,subjectType:'name',subject:'0000',name:'Тест'}),null);
+let called=false;
+const req=new Request('https://espravki.bg/api/live-order?action=checkout',{method:'POST',headers:{origin:'https://espravki.bg','Content-Type':'application/json'},body:JSON.stringify(order)});
+const r=await handler(req,{}, {liveDb:()=>{called=true}});
+assert.equal(r.status,503);assert.equal(called,false);
+const admin=await handler(new Request('https://espravki.bg/api/live-order?action=health'),{});
+assert.deepEqual(await admin.json(),{ready:false});
+console.log('PASS: input validation and fail-closed checkout');
