@@ -19,6 +19,10 @@ function sql(strings,...values){
   if(found&&(!text.includes('AND session_id IS NULL')||!found.session_id))found.session_id=values[0];
   return [];
  }
+ if(text.includes('SELECT session_id FROM espravki_live_orders WHERE id=')){
+  const found=rows.find(r=>r.id===values[0]);
+  return found?[{session_id:found.session_id}]:[];
+ }
  throw Error('unexpected query: '+text);
 }
 let created=0;

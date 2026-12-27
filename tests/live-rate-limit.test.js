@@ -49,6 +49,9 @@ assert.doesNotMatch(storage,/ADD COLUMN IF NOT EXISTS request_id/);
 assert.doesNotMatch(storage,/espravki_live_rate_limits/);
 assert.doesNotMatch(storage,/espravki_live_webhook_events[\s\S]*CREATE TABLE/);
 assert.match(readFileSync(new URL('../migrations/20261227_hardening.sql',import.meta.url),'utf8'),/CREATE TABLE IF NOT EXISTS espravki_live_webhook_events/);
+assert.match(readFileSync(new URL('../migrations/20261227_sessions.sql',import.meta.url),'utf8'),/ADD COLUMN IF NOT EXISTS claim_token/);
+assert.match(readFileSync(new URL('../migrations/20261227_sessions.sql',import.meta.url),'utf8'),/CREATE TABLE IF NOT EXISTS espravki_live_admin_sessions/);
+assert.doesNotMatch(readFileSync(new URL('../lib/live-storage.js',import.meta.url),'utf8'),/CREATE TABLE IF NOT EXISTS espravki_live_admin_sessions/);
 for(const file of ['../api/live-order.js','../api/live-webhook.js','../lib/live-webhook.js','../lib/live-storage.js','../lib/live-payment.js','../lib/live-rate-limit.js']){
  const src=readFileSync(new URL(file,import.meta.url),'utf8');
  assert.doesNotMatch(src,/console\.(log|info|warn|error|debug)/);
