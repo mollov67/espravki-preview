@@ -157,6 +157,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 <button class="close" type="button" aria-label="Затвори" id="modal-close">×</button>
 <div id="content"></div>
 </dialog>
+<script src="/order-form.js"></script>
 <script>
 const catalog=[{id:'regional',title:'Справка за лице / фирма',subtitle:'Избрана област',price:5,icon:'📍'},{id:'national',title:'Справка за лице / фирма',subtitle:'Всички области',price:9,icon:'📍'},{id:'property',title:'Справка за имот',subtitle:'',price:20,icon:'⌂'}];
 const acts=['Покупко-продажби','Дарения и замени','Делби','Констативни актове','Ипотеки','Подновяване на ипотеки','Възбрани','Договори за наем','Аренда','Право на строеж','Завещания','Искови молби','Съдебни решения','Заличавания','Други вписани актове'];
@@ -201,26 +202,11 @@ let ready=false;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
 function hintFor(id,text){const n=el('span','hint',text);n.id=id;return n}
 function errorFor(id){const n=el('span','error');n.id=id;n.hidden=true;return n}
-function fieldMessage(field){
- if(field.validity.valueMissing){
-  if(field.type==='checkbox')return 'Отбележете това потвърждение, за да продължите.';
-  if(field.name==='region')return 'Изберете област от списъка.';
-  if(field.name==='email')return 'Въведете имейл, на който да получите справката.';
-  if(field.name==='name')return 'Въведете трите имена.';
-  return 'Попълнете това поле.';
- }
- if(field.validity.typeMismatch)return 'Въведете валиден имейл, например ime@example.com.';
- if(field.validity.patternMismatch){
-  if(field.name==='subject'&&field.maxLength===13)return 'ЕИК трябва да е 9 или 13 цифри.';
-  if(field.name==='subject'&&field.maxLength===4)return 'Въведете първите 4 цифри от ЕГН.';
-  if(field.name==='subject')return 'ЕГН трябва да е точно 10 цифри.';
-  return 'Проверете въведените данни.';
- }
- if(field.validity.tooLong)return 'Текстът е по-дълъг от допустимото.';
- return 'Проверете това поле.';
+function fieldMessage(field,form){
+ return EspravkiForm.fieldError(field,form);
 }
 function setFieldState(field,message){
- const err=document.getElementById(field.id+'-error');
+ const err=document.getElementById(EspravkiForm.errorIdFor(field));
  if(message){
   field.setAttribute('aria-invalid','true');
   if(err){err.hidden=false;err.textContent=message}
@@ -234,8 +220,8 @@ function validateOrderForm(form){
  [...form.elements].forEach(field=>{
   if(!field.name||field.disabled||field.type==='submit')return;
   field.setCustomValidity('');
-  if(!field.checkValidity()){
-   const message=fieldMessage(field);
+  const message=fieldMessage(field,form);
+  if(message){
    field.setCustomValidity(message);
    setFieldState(field,message);
    if(!first)first=field;
@@ -289,8 +275,8 @@ function order(i){
   typeLabel.append(type);
   const nameField=el('label','field');nameField.id='nameField';nameField.hidden=true;
   const nameCaption=el('span','','Три имена ');nameCaption.append(el('span','req','*'));
-  const name=el('input');name.name='name';name.id='personName';name.maxLength=120;name.disabled=true;name.autocomplete='name';name.setAttribute('aria-describedby','name-hint name-error');
-  nameField.append(nameCaption,name,hintFor('name-hint','Въведете трите имена, както са в документа.'),errorFor('name-error'));
+  const name=el('input');name.name='name';name.id='personName';name.maxLength=120;name.disabled=true;name.autocomplete='name';name.setAttribute('aria-describedby','personName-hint personName-error');
+  nameField.append(nameCaption,name,hintFor('personName-hint','Въведете поне три имена, както са в документа.'),errorFor('personName-error'));
   const subjectLabel=el('label','field');
   const subjectCaption=el('span','','ЕГН ');subjectCaption.id='subjectLabel';subjectCaption.append(el('span','req','*'));
   const subject=el('input');subject.name='subject';subject.id='subject';subject.required=true;subject.inputMode='numeric';subject.pattern='[0-9]{10}';subject.maxLength=10;subject.autocomplete='off';subject.spellcheck=false;subject.setAttribute('aria-describedby','subject-hint subject-error');
