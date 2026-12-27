@@ -1,1 +1,1 @@
-{"name":"espravki-test-preview","private":true,"type":"module","engines":{"node":"22.x"},"dependencies":{"stripe":"23.2.0","@neondatabase/serverless":"1.0.2"}}
+{"name":"espravki-test-preview","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"test":"node tests/live-order.test.js && node tests/live-payment.test.js && node tests/live-storage.test.js && node tests/site.test.js"},"dependencies":{"stripe":"23.2.0","@neondatabase/serverless":"1.0.2"}}
