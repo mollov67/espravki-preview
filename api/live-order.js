@@ -1,5 +1,5 @@
 import {randomUUID,timingSafeEqual,createHash,createHmac} from 'node:crypto';
-import {CATALOG,liveConfiguration,createLiveSession} from '../lib/live-payment.js';
+import {CATALOG,liveConfiguration,createLiveSession,ORIGIN} from '../lib/live-payment.js';
 import {liveDb,encryptDetails,decryptDetails,notifyPaid} from '../lib/live-storage.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
@@ -69,15 +69,17 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    await sql`UPDATE espravki_live_orders SET pdf_sent_at=COALESCE(pdf_sent_at,now()) WHERE id=${id}`;return response({ok:true});
   }
   if(['withdraw-link','withdraw-confirm'].includes(action)&&req.method==='POST'){
+   if(!req.headers.get('content-type')?.includes('application/json'))return response({error:'Невалидни данни.'},400);
    const raw=await req.text();if(Buffer.byteLength(raw)>2048)return response({error:'Невалидни данни.'},400);
-   const b=JSON.parse(raw);if(!UUID.test(b?.id||''))return response({error:'Невалиден номер.'},400);
+   let b;try{b=JSON.parse(raw)}catch{return response({error:'Невалидни данни.'},400)}
+   if(!b||typeof b!=='object'||typeof b.id!=='string'||!UUID.test(b.id))return response({error:'Невалиден номер.'},400);
    const id=b.id.toLowerCase(),sql=await deps.liveDb(env);
    if(action==='withdraw-link'){
     if(!isEmail(b.email))return response({error:'Невалиден имейл.'},400);
     const o=(await sql`SELECT * FROM espravki_live_orders WHERE id=${id} AND status='paid'`)[0];
     if(o&&decryptDetails(id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY).email.toLowerCase()===b.email.toLowerCase()){
      const updated=await sql`UPDATE espravki_live_orders SET withdrawal_link_sent_at=now() WHERE id=${id} AND (withdrawal_link_sent_at IS NULL OR withdrawal_link_sent_at<now()-interval '15 minutes') RETURNING withdrawal_link_sent_at`;
-     if(updated.length)await mail(env,{to:[b.email],subject:'Линк за отказ eSpravki.bg',text:'Потвърдете отказа: https://espravki.bg/withdraw.html#'+id+'.'+withdrawalToken(id,env)},'live-withdraw-link-'+id+'-'+new Date(updated[0].withdrawal_link_sent_at).getTime());
+     if(updated.length)await mail(env,{to:[b.email],subject:'Линк за отказ eSpravki.bg',text:'Потвърдете отказа: '+ORIGIN+'/withdraw.html#'+id+'.'+withdrawalToken(id,env)},'live-withdraw-link-'+id+'-'+new Date(updated[0].withdrawal_link_sent_at).getTime());
     }return response({ok:true});
    }
    if(b.confirm!==true||!equal(b.token,withdrawalToken(id,env)))return response({error:'Невалидно потвърждение.'},400);

@@ -1,26 +1,223 @@
-<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>eSpravki.bg — Справки онлайн</title><style>
-*{box-sizing:border-box}body{margin:0;background:#061635;color:#fff;font:16px/1.45 Arial,sans-serif;min-height:100vh}header{border-bottom:1px solid #164477}nav{max-width:1220px;margin:auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:30px;font-weight:800;letter-spacing:-1px;color:white;text-decoration:none;display:flex;align-items:center;gap:12px}.mark{font-size:38px;color:#00c7f7;line-height:1}.links{display:flex;gap:20px;font-weight:600}.links a{color:white;text-underline-offset:5px;font-size:15px}main{max-width:1220px;margin:auto;padding:55px 24px 0}.test{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#a6c8e9;font-size:13px;margin:0 0 15px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:#f8faff;color:#0a1730;border:1px solid #8fcaff;border-radius:16px;padding:15px;display:flex;flex-direction:column;box-shadow:0 0 18px #00aaff13}.head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:57px}.symbol{font-size:28px;color:#006af5;line-height:1}.head h2{margin:0;font-size:17px;line-height:1.15;letter-spacing:-.3px}.head small{display:block;font-size:13px;font-weight:500;margin-top:3px}.price{white-space:nowrap;font-size:17px;font-weight:800;background:#cbe4ff;color:#003bc7;border-radius:8px;padding:6px 9px}.listtitle{font-size:13px;background:#dceee4;color:#142e23;font-weight:800;border-radius:8px;padding:5px 8px;margin:8px 0}.acts{list-style:none;padding:0;margin:0 0 14px;columns:2;column-gap:13px;font-size:12px;line-height:1.45;flex:1}.acts li{break-inside:avoid;display:flex;align-items:baseline;gap:5px;margin:2px 0}.acts li::before{content:'✓';font-size:9px;color:white;background:#138b36;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px;flex-shrink:0}.actions{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:auto}.button,button{cursor:pointer;font:inherit;font-weight:700;border-radius:10px;border:0;padding:10px 12px}.example{background:white;border:1.5px solid #0756ec;color:#0646d3}.primary{background:#078624;color:white;border:1px solid #087321}.primary:hover{background:#086b21}button:disabled{opacity:.55;cursor:not-allowed}.note{text-align:center;margin:26px 0 18px;font-size:16px}.process{border-top:2px solid #00c8fa;max-width:950px;margin:auto;display:flex;align-items:center;justify-content:center;gap:22px;padding:22px 4px;font-size:16px}.process .arrow{color:#8edfff}.legal{max-width:1200px;margin: min(150px,18vh) auto 0;border-top:1px solid #254266;padding:25px 24px;color:#b1c8e1;font-size:13px}.legal a{color:#d5e7fb}.legal summary{cursor:pointer;color:#d5e7fb;margin:8px 0}.dialog{width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid #aacff1;border-radius:17px;padding:20px;background:#f8faff;color:#14243c}.dialog::backdrop{background:#010a21ba}.dialog h2{margin:0 32px 12px 0;font-size:23px}.close{position:absolute;right:10px;top:10px;background:#e4edf7;color:#0c2348;padding:5px 11px}.field{display:block;margin:12px 0;font-size:14px;font-weight:600}.field input,.field select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #b6cadd;border-radius:9px;font:inherit;background:white}.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:400;margin:12px 0}.check input{width:18px;height:18px;flex-shrink:0}.warn{background:#fff0d9;color:#75480c;padding:10px;border-radius:8px;font-size:13px}.full{width:100%;margin-top:10px}.preview{width:100%;display:block}.status{background:#e2eefb;padding:12px;border-radius:9px;margin:12px 0;font-size:14px}.admin{color:white;background:#061635;border:1px solid #41618a;padding:13px;border-radius:10px;overflow:auto}.admin table{border-collapse:collapse;font-size:12px;min-width:500px}.admin th,.admin td{padding:7px;border-bottom:1px solid #3c5371;text-align:left}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00aaff;outline-offset:3px}
-@media(max-width:850px){nav{padding:14px 14px}.brand{font-size:23px;gap:7px}.mark{font-size:30px}.links{gap:12px}.links a{font-size:13px}main{max-width:540px;padding:18px 10px 0}.cards{grid-template-columns:1fr;gap:10px}.card{padding:12px}.head{min-height:42px}.head h2{font-size:16px}.listtitle{margin:5px 0;font-size:12px}.acts{font-size:11.5px;line-height:1.31;margin-bottom:8px}.actions{gap:10px}.actions button{padding:8px 8px;min-height:38px;font-size:13px}.note{margin:15px 0 11px;font-size:13px}.process{gap:9px;font-size:12px;justify-content:space-between;padding:15px 4px}.legal{margin-top:65px}.test{font-size:11px}.price{font-size:15px}}
-.legal .admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #41688e;border-radius:8px;color:#d5e7fb;text-decoration:none;font-weight:600;background:#102441}.legal .admin-entry:hover,.legal .admin-entry:focus-visible{background:#193a5e;outline:2px solid #83c3ff;outline-offset:2px}</style></head><body><header><nav><a href="/" class="brand"><span class="mark" aria-hidden="true">▱</span>eSpravki.bg</a><div class="links"><a href="/">⌂ Начало</a><a href="#about">За нас</a></div></nav></header><main><div class="test"><span id="availability">Проверяваме наличността на услугите…</span></div><div class="cards" id="cards"></div><p class="note">Крайни цени с включени такси</p><div class="process"><span>▤ Заявка</span><span class="arrow">→</span><span>▣ Плащане</span><span class="arrow">→</span><span>✉ Получаване по имейл</span></div><div id="result" aria-live="polite"></div></main><footer class="legal" id="about"><strong>За нас</strong><p>eSpravki.bg — информационна услуга за обработка на справки от регистри. Получаване по имейл до един работен ден след потвърдено плащане и достатъчни данни.</p><p>Дрийм Лендс ЕООД · ЕИК 207081238 · гр. Ямбол, ул. „Търговска“ № 13, ет. 2 · <a href="mailto:elhovodocs@gmail.com">elhovodocs@gmail.com</a></p><p><a href="/legal.html">Общи условия и лични данни</a> · <a href="/withdraw.html">Отказ от заявка</a></p><p><a class="admin-entry" href="/admin.html">Административен вход</a></p><p>© eSpravki.bg</p></footer>
-<dialog id="modal" class="dialog"><button class="close" aria-label="Затвори" onclick="modal.close()">×</button><div id="content"></div></dialog>
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="eSpravki.bg — информационни справки от регистри. Получаване по имейл.">
+<title>eSpravki.bg — Справки онлайн</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061635;color:#fff;font:16px/1.45 Arial,sans-serif;min-height:100vh}
+.skip{position:absolute;left:50%;top:-48px;z-index:20;transform:translateX(-50%);background:#fff;color:#061635;padding:10px 14px;border-radius:8px;font-weight:700}
+.skip:focus{top:12px}
+header{border-bottom:1px solid #164477}
+nav{max-width:1220px;margin:auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:30px;font-weight:800;letter-spacing:-1px;color:white;text-decoration:none;display:flex;align-items:center;gap:12px}
+.mark{font-size:38px;color:#00c7f7;line-height:1}
+.links{display:flex;gap:20px;font-weight:600}
+.links a{color:white;text-underline-offset:5px;font-size:15px}
+main{max-width:1220px;margin:auto;padding:55px 24px 0}
+.test{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#a6c8e9;font-size:13px;margin:0 0 15px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:#f8faff;color:#0a1730;border:1px solid #8fcaff;border-radius:16px;padding:15px;display:flex;flex-direction:column;box-shadow:0 0 18px #00aaff13}
+.head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:57px}
+.symbol{font-size:28px;color:#006af5;line-height:1}
+.head h2{margin:0;font-size:17px;line-height:1.15;letter-spacing:-.3px}
+.head small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+.price{white-space:nowrap;font-size:17px;font-weight:800;background:#cbe4ff;color:#003bc7;border-radius:8px;padding:6px 9px}
+.listtitle{font-size:13px;background:#dceee4;color:#142e23;font-weight:800;border-radius:8px;padding:5px 8px;margin:8px 0}
+.acts{list-style:none;padding:0;margin:0 0 14px;columns:2;column-gap:13px;font-size:12px;line-height:1.45;flex:1}
+.acts li{break-inside:avoid;display:flex;align-items:baseline;gap:5px;margin:2px 0}
+.acts li::before{content:'✓';font-size:9px;color:white;background:#138b36;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px;flex-shrink:0}
+.actions{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:auto}
+.button,button{cursor:pointer;font:inherit;font-weight:700;border-radius:10px;border:0;padding:10px 12px;min-height:44px}
+.example{background:white;border:1.5px solid #0756ec;color:#0646d3}
+.primary{background:#078624;color:white;border:1px solid #087321}
+.primary:hover{background:#086b21}
+button:disabled{opacity:.55;cursor:not-allowed}
+.note{text-align:center;margin:26px 0 18px;font-size:16px}
+.process{border-top:2px solid #00c8fa;max-width:950px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:22px;padding:22px 4px;font-size:16px;list-style:none}
+.process .arrow{color:#8edfff}
+.legal{max-width:1200px;margin: min(150px,18vh) auto 0;border-top:1px solid #254266;padding:25px 24px;color:#b1c8e1;font-size:13px}
+.legal a{color:#d5e7fb}
+.legal summary{cursor:pointer;color:#d5e7fb;margin:8px 0}
+.dialog{width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid #aacff1;border-radius:17px;padding:20px;background:#f8faff;color:#14243c}
+.dialog::backdrop{background:#010a21ba}
+.dialog h2{margin:0 44px 12px 0;font-size:23px}
+.close{position:absolute;right:10px;top:10px;background:#e4edf7;color:#0c2348;padding:5px 11px;min-width:44px;min-height:44px}
+.field{display:block;margin:12px 0;font-size:14px;font-weight:600}
+.field input,.field select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #b6cadd;border-radius:9px;font:inherit;background:white;min-height:44px}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:400;margin:12px 0}
+.check input{width:18px;height:18px;flex-shrink:0;margin-top:2px}
+.warn{background:#fff0d9;color:#75480c;padding:10px;border-radius:8px;font-size:13px}
+.full{width:100%;margin-top:10px}
+.preview{width:100%;height:auto;display:block}
+.status{background:#e2eefb;padding:12px;border-radius:9px;margin:12px 0;font-size:14px}
+.admin{color:white;background:#061635;border:1px solid #41618a;padding:13px;border-radius:10px;overflow:auto}
+.admin table{border-collapse:collapse;font-size:12px;min-width:500px}
+.admin th,.admin td{padding:7px;border-bottom:1px solid #3c5371;text-align:left}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #00aaff;outline-offset:3px}
+@media(max-width:850px){
+ nav{padding:14px 14px;flex-wrap:wrap}
+ .brand{font-size:23px;gap:7px}
+ .mark{font-size:30px}
+ .links{gap:12px}
+ .links a{font-size:13px;min-height:44px;display:inline-flex;align-items:center}
+ main{max-width:540px;padding:18px 10px 0}
+ .cards{grid-template-columns:1fr;gap:10px}
+ .card{padding:12px}
+ .head{min-height:42px}
+ .head h2{font-size:16px}
+ .listtitle{margin:5px 0;font-size:12px}
+ .acts{font-size:12px;line-height:1.35;margin-bottom:8px}
+ .actions{gap:10px}
+ .actions button{padding:8px;min-height:44px;font-size:13px}
+ .note{margin:15px 0 11px;font-size:13px}
+ .process{gap:9px;font-size:13px;justify-content:center;padding:15px 4px}
+ .legal{margin-top:65px}
+ .test{font-size:12px}
+ .price{font-size:15px}
+}
+.legal .admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #41688e;border-radius:8px;color:#d5e7fb;text-decoration:none;font-weight:600;background:#102441}
+.legal .admin-entry:hover,.legal .admin-entry:focus-visible{background:#193a5e;outline:2px solid #83c3ff;outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+<header>
+<nav>
+<a href="/" class="brand"><span class="mark" aria-hidden="true">▱</span>eSpravki.bg</a>
+<div class="links"><a href="/">⌂ Начало</a><a href="#about">За нас</a></div>
+</nav>
+</header>
+<main id="main">
+<div class="test"><span id="availability" role="status" aria-live="polite">Проверяваме наличността на услугите…</span></div>
+<div class="cards" id="cards"></div>
+<p class="note">Крайни цени с включени такси</p>
+<ol class="process">
+<li>▤ Заявка</li>
+<li class="arrow" aria-hidden="true">→</li>
+<li>▣ Плащане</li>
+<li class="arrow" aria-hidden="true">→</li>
+<li>✉ Получаване по имейл</li>
+</ol>
+<div id="result" aria-live="polite"></div>
+<noscript><p class="note">За преглед на услугите е необходим JavaScript. За въпроси: elhovodocs@gmail.com</p></noscript>
+</main>
+<footer class="legal" id="about">
+<strong>За нас</strong>
+<p>eSpravki.bg — информационна услуга за обработка на справки от регистри. Получаване по имейл до един работен ден след потвърдено плащане и достатъчни данни.</p>
+<p>Дрийм Лендс ЕООД · ЕИК 207081238 · гр. Ямбол, ул. „Търговска“ № 13, ет. 2 · <a href="mailto:elhovodocs@gmail.com">elhovodocs@gmail.com</a></p>
+<p><a href="/legal.html">Общи условия и лични данни</a> · <a href="/withdraw.html">Отказ от заявка</a></p>
+<p><a class="admin-entry" href="/admin.html">Административен вход</a></p>
+<p>© eSpravki.bg</p>
+</footer>
+<dialog id="modal" class="dialog" aria-labelledby="modal-title">
+<button class="close" type="button" aria-label="Затвори" id="modal-close">×</button>
+<div id="content"></div>
+</dialog>
 <script>
 const catalog=[{id:'regional',title:'Справка за лице / фирма',subtitle:'Избрана област',price:5,icon:'📍'},{id:'national',title:'Справка за лице / фирма',subtitle:'Всички области',price:9,icon:'📍'},{id:'property',title:'Справка за имот',subtitle:'',price:20,icon:'⌂'}];
 const acts=['Покупко-продажби','Дарения и замени','Делби','Констативни актове','Ипотеки','Подновяване на ипотеки','Възбрани','Договори за наем','Аренда','Право на строеж','Завещания','Искови молби','Съдебни решения','Заличавания','Други вписани актове'];
-const samples=["/samples/1.png","/samples/2.png","/samples/3.png"];const money=n=>n.toFixed(2).replace('.',',')+' €';
+const samples=[{src:'/samples/1.png',w:1191,h:1684,alt:'Демонстрационен образец на справка за лице в избрана област'},{src:'/samples/2.png',w:864,h:1221,alt:'Демонстрационен образец на справка за лице във всички области'},{src:'/samples/3.png',w:864,h:1221,alt:'Демонстрационен образец на справка за имот'}];
+const money=n=>n.toFixed(2).replace('.',',')+' €';
 const modal=document.getElementById('modal'), content=document.getElementById('content');
-document.getElementById('cards').innerHTML=catalog.map((x,i)=>'<article class="card"><div class="head"><span class="symbol" aria-hidden="true">'+x.icon+'</span><h2>'+x.title+(x.subtitle?'<small>'+x.subtitle+'</small>':'')+'</h2><span class="price">'+money(x.price)+'</span></div><div class="listtitle">Какво може да съдържа справката?</div><ul class="acts">'+acts.map(a=>'<li>'+a+'</li>').join('')+'</ul><div class="actions"><button class="example" onclick="example('+i+')">◉ Пример</button><button class="primary" onclick="order('+i+')">Заяви услуга</button></div></article>').join('');
-function example(i){content.innerHTML='<h2>Примерна справка</h2><img class="preview" alt="Демонстрационен образец" src="'+samples[i]+'"><p>Демонстрационен образец с измислени данни.</p>';modal.showModal()}
+let lastFocus=null;
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function openModal(){lastFocus=document.activeElement;modal.showModal();const title=document.getElementById('modal-title');if(title){title.tabIndex=-1;title.focus()}}
+document.getElementById('modal-close').onclick=()=>modal.close();
+modal.addEventListener('close',()=>{if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus()});
+const cards=document.getElementById('cards');
+catalog.forEach((x,i)=>{
+ const article=el('article','card');
+ const head=el('div','head');
+ const symbol=el('span','symbol',x.icon);symbol.setAttribute('aria-hidden','true');
+ const h2=el('h2','',x.title);if(x.subtitle)h2.append(el('small','',x.subtitle));
+ head.append(symbol,h2,el('span','price',money(x.price)));
+ const list=el('ul','acts');acts.forEach(a=>list.append(el('li','',a)));
+ const actions=el('div','actions');
+ const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>example(i);
+ const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>order(i);
+ actions.append(exampleBtn,orderBtn);
+ article.append(head,el('div','listtitle','Какво може да съдържа справката?'),list,actions);
+ cards.append(article);
+});
+function example(i){
+ content.replaceChildren();
+ const title=el('h2','','Примерна справка');title.id='modal-title';
+ const img=el('img','preview');img.alt=samples[i].alt;img.src=samples[i].src;img.width=samples[i].w;img.height=samples[i].h;img.decoding='async';
+ content.append(title,img,el('p','','Демонстрационен образец с измислени данни.'));
+ openModal();
+}
 
 let ready=false;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
 function order(i){
  const x=catalog[i];
- if(!ready){content.innerHTML='<h2>'+x.title+'</h2><p>Онлайн заявките ще бъдат достъпни скоро.</p>';modal.showModal();return;}
- content.innerHTML='<h2>'+x.title+'</h2><p>'+x.subtitle+' · '+money(x.price)+'</p><form id="form">'+(i===0?'<label class="field">Област<select name="region" required><option value="">Изберете област</option>'+regions.map(r=>'<option>'+r+'</option>').join('')+'</select></label>':'')+(i===2?'<label class="field">Кадастрален идентификатор<input name="subject" required maxlength="60" placeholder="00000.0.0" ></label>':'<label class="field">Вид справка<select name="subjectType" id="subjectType"><option value="person">Физическо лице — ЕГН</option><option value="company">Фирма — ЕИК</option><option value="name">Три имена и първите 4 цифри от ЕГН</option></select></label><label class="field" id="nameField" hidden>Три имена<input name="name" maxlength="120" disabled></label><label class="field"><span id="subjectLabel">ЕГН</span><input name="subject" id="subject" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10"></label>')+'<label class="field">Имейл за готовия PDF<input name="email" type="email" required maxlength="254"></label><label class="check"><input name="authority" type="checkbox" required>Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни.</label><label class="check"><input name="terms" type="checkbox" required><span>Запознат съм с <a href="/legal.html" target="_blank" rel="noopener">условията и политиката за личните данни</a>.</span></label><label class="check"><input name="start" type="checkbox" required>Изрично желая изпълнението да започне преди изтичането на 14-дневния срок за отказ.</label><label class="check"><input name="ack" type="checkbox" required>Разбирам, че след пълно изпълнение на услугата губя правото си на отказ.</label><p class="status" id="formstatus" role="status">Получаване до 1 работен ден след потвърдено плащане.</p><button class="primary full" type="submit">Поръчай и плати · '+money(x.price)+'</button></form>';
- modal.showModal();
+ content.replaceChildren();
+ const title=el('h2','',x.title);title.id='modal-title';
+ content.append(title);
+ if(!ready){if(x.subtitle)content.append(el('p','',x.subtitle+' · '+money(x.price)));else content.append(el('p','',money(x.price)));content.append(el('p','','Онлайн заявките ще бъдат достъпни скоро.'));openModal();return;}
+ content.append(el('p','',(x.subtitle?x.subtitle+' · ':'')+money(x.price)));
+ const form=el('form');form.id='form';
+ if(i===0){
+  const label=el('label','field','Област');
+  const select=el('select');select.name='region';select.required=true;
+  select.append(new Option('Изберете област',''));
+  regions.forEach(r=>select.append(new Option(r,r)));
+  label.append(select);form.append(label);
+ }
+ if(i===2){
+  const label=el('label','field','Кадастрален идентификатор');
+  const input=el('input');input.name='subject';input.required=true;input.maxLength=60;input.placeholder='00000.0.0';input.autocomplete='off';
+  label.append(input);form.append(label);
+ }else{
+  const typeLabel=el('label','field','Вид справка');
+  const type=el('select');type.name='subjectType';type.id='subjectType';
+  type.append(new Option('Физическо лице — ЕГН','person'),new Option('Фирма — ЕИК','company'),new Option('Три имена и първите 4 цифри от ЕГН','name'));
+  typeLabel.append(type);
+  const nameField=el('label','field','Три имена');nameField.id='nameField';nameField.hidden=true;
+  const name=el('input');name.name='name';name.maxLength=120;name.disabled=true;name.autocomplete='name';
+  nameField.append(name);
+  const subjectLabel=el('label','field');
+  const subjectCaption=el('span','','ЕГН');subjectCaption.id='subjectLabel';
+  const subject=el('input');subject.name='subject';subject.id='subject';subject.required=true;subject.inputMode='numeric';subject.pattern='[0-9]{10}';subject.maxLength=10;subject.autocomplete='off';
+  subjectLabel.append(subjectCaption,subject);
+  form.append(typeLabel,nameField,subjectLabel);
+ }
+ const emailLabel=el('label','field','Имейл за готовия PDF');
+ const email=el('input');email.name='email';email.type='email';email.required=true;email.maxLength=254;email.autocomplete='email';
+ emailLabel.append(email);form.append(emailLabel);
+ const checks=[
+  ['authority','Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни.'],
+  ['terms',null],
+  ['start','Изрично желая изпълнението да започне преди изтичането на 14-дневния срок за отказ.'],
+  ['ack','Разбирам, че след пълно изпълнение на услугата губя правото си на отказ.']
+ ];
+ checks.forEach(([name,text])=>{
+  const label=el('label','check');
+  const box=el('input');box.name=name;box.type='checkbox';box.required=true;
+  label.append(box);
+  if(name==='terms'){
+   const span=el('span');
+   span.append('Запознат съм с ');
+   const a=el('a','','условията и политиката за личните данни');a.href='/legal.html';a.target='_blank';a.rel='noopener';
+   span.append(a,'.');
+   label.append(span);
+  }else label.append(text);
+  form.append(label);
+ });
+ const status=el('p','status','Получаване до 1 работен ден след потвърдено плащане.');status.id='formstatus';status.setAttribute('role','status');
+ const submit=el('button','primary full','Поръчай и плати · '+money(x.price));submit.type='submit';
+ form.append(status,submit);
+ content.append(form);
+ openModal();
  const type=document.getElementById('subjectType');
  if(type)type.onchange=()=>{const t=type.value, input=document.getElementById('subject'),name=document.querySelector('[name=name]');input.value='';input.maxLength=t==='company'?13:t==='name'?4:10;input.pattern=t==='company'?'[0-9]{9}|[0-9]{13}':t==='name'?'[0-9]{4}':'[0-9]{10}';document.getElementById('subjectLabel').textContent=t==='company'?'ЕИК':t==='name'?'Първи 4 цифри от ЕГН':'ЕГН';document.getElementById('nameField').hidden=t!=='name';name.disabled=t!=='name';name.required=t==='name';};
- document.getElementById('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.target.querySelector('button'),status=document.getElementById('formstatus');btn.disabled=true;status.textContent='Подготвяме плащането…';try{const r=await fetch('/api/live-order?action=checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:x.id,region:f.get('region'),email:f.get('email'),subjectType:i===2?'property':f.get('subjectType'),subject:f.get('subject'),name:f.get('name'),start:f.get('start')==='on',ack:f.get('ack')==='on',terms:f.get('terms')==='on',authority:f.get('authority')==='on'})});const v=await r.json();if(!r.ok||!v.url)throw Error(v.error||'Грешка');const link=new URL(v.url);if(link.protocol!=='https:'||link.hostname!=='checkout.stripe.com')throw Error('Невалиден адрес');location.assign(link.href)}catch(err){status.textContent=err.message;btn.disabled=false}};
+ form.onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.target.querySelector('button[type=submit]'),status=document.getElementById('formstatus');btn.disabled=true;status.textContent='Подготвяме плащането…';try{const r=await fetch('/api/live-order?action=checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:x.id,region:f.get('region'),email:f.get('email'),subjectType:i===2?'property':f.get('subjectType'),subject:f.get('subject'),name:f.get('name'),start:f.get('start')==='on',ack:f.get('ack')==='on',terms:f.get('terms')==='on',authority:f.get('authority')==='on'})});const v=await r.json();if(!r.ok||!v.url)throw Error(v.error||'Грешка');const link=new URL(v.url);if(link.protocol!=='https:'||link.hostname!=='checkout.stripe.com')throw Error('Невалиден адрес');location.assign(link.href)}catch(err){status.textContent=err.message;btn.disabled=false}};
 }
 (async()=>{try{const h=await (await fetch('/api/live-order?action=health',{cache:'no-store'})).json();ready=h.ready===true;document.getElementById('availability').textContent=ready?'Онлайн заявки — изпълнение до 1 работен ден.':'Онлайн заявките ще бъдат достъпни скоро.';const p=new URLSearchParams(location.search),result=document.getElementById('result');if(p.has('cancelled'))result.textContent='Плащането е прекъснато.';if(p.has('session_id')){const sid=p.get('session_id');history.replaceState(null,'',location.pathname);for(let i=0;i<8;i++){const r=await fetch('/api/live-order?action=status&session_id='+encodeURIComponent(sid),{cache:'no-store'});const v=await r.json();result.textContent=v.orderStatus==='paid'?'Плащането е потвърдено. Ще получите потвърждение по имейл.':v.error||'Проверяваме плащането…';if(v.orderStatus==='paid'||!r.ok)break;await new Promise(r=>setTimeout(r,1500))}}}catch{document.getElementById('availability').textContent='Онлайн заявките ще бъдат достъпни скоро.'}})();
-</script></body></html>
+</script>
+</body>
+</html>
