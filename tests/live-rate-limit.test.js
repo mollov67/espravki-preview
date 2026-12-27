@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {bucketKey,clientAddress,consumeRateLimit,RATE_LIMITS} from '../lib/live-rate-limit.js';
+
+const secret='a'.repeat(64);
+const req=new Request('https://www.espravki.bg/api/live-order?action=health',{headers:{'x-forwarded-for':'203.0.113.10, 10.0.0.1','x-real-ip':'198.51.100.20'}});
+assert.equal(clientAddress(req),'198.51.100.20');
+assert.equal(clientAddress(new Request('https://www.espravki.bg/')),'unknown');
+const key=bucketKey(secret,'checkout','203.0.113.10');
+assert.equal(key.length,64);
+assert.notEqual(key,bucketKey(secret,'checkout','203.0.113.11'));
+assert.equal(key.includes('203.0.113.10'),false);
+assert.throws(()=>bucketKey('short','checkout','203.0.113.10'));
+
+const store=new Map();
+async function sql(strings,...values){
+ const text=strings.join('?');
+ if(text.includes('INSERT INTO espravki_live_rate_limits')){
+  const [bucket,,windowSec]=values;
+  const now=Date.now();
+  const row=store.get(bucket);
+  if(!row||row.windowStart<=now-windowSec*1000)store.set(bucket,{windowStart:now,hitCount:1});
+  else row.hitCount+=1;
+  return [{hit_count:store.get(bucket).hitCount}];
+ }
+ throw Error('unexpected query');
+}
+const first=await consumeRateLimit(sql,key,2,600);
+const second=await consumeRateLimit(sql,key,2,600);
+const third=await consumeRateLimit(sql,key,2,600);
+assert.equal(first.allowed,true);
+assert.equal(second.allowed,true);
+assert.equal(third.allowed,false);
+assert.equal([...store.keys()][0],key);
+assert.equal(JSON.stringify([...store.values()]).includes('203.0.113.10'),false);
+assert.equal(RATE_LIMITS.checkout.limit>0,true);
+
+const webhook=readFileSync(new URL('../lib/live-webhook.js',import.meta.url),'utf8')+readFileSync(new URL('../api/live-webhook.js',import.meta.url),'utf8');
+assert.doesNotMatch(webhook,/rate-limit|checkRateLimit|consumeRateLimit/);
+for(const file of ['../api/live-order.js','../api/live-webhook.js','../lib/live-webhook.js','../lib/live-storage.js','../lib/live-payment.js','../lib/live-rate-limit.js']){
+ const src=readFileSync(new URL(file,import.meta.url),'utf8');
+ assert.doesNotMatch(src,/console\.(log|info|warn|error|debug)/);
+}
+console.log('PASS: hashed rate-limit keys, no raw IP storage, webhook excluded, no server logging');

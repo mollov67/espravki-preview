@@ -44,6 +44,13 @@ assert.match(legal,/<html lang="bg">/);
 
 assert.doesNotMatch(admin,/Неплатени/);
 assert.match(admin,/Платени, за обработка/);
+assert.match(admin,/Всички услуги/);
+assert.match(admin,/Сесията изтече поради неактивност/);
+assert.match(admin,/maskEmail/);
+assert.match(admin,/IDLE_MS=15\*60\*1000/);
+assert.doesNotMatch(admin,/Инструкции/);
+assert.match(index,/requestId/);
+assert.match(index,/Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни\./);
 assert.match(withdraw,/focus-visible/);
 assert.doesNotMatch(robots,/Disallow:\s*\/admin\.html/);
 assert.match(robots,/Disallow:\s*\/api\//);

@@ -17,8 +17,12 @@ const event={id:'evt_fixture',livemode:true,type:'checkout.session.completed',da
 assert.equal(matchesOrder(eventResult(event),order),true);
 assert.equal(matchesOrder(eventResult(event),{...order,sessionId:'cs_live_Other'}),false);
 assert.equal(eventResult({...event,livemode:false}),null);
+assert.equal(eventResult({...event,id:'bad'}),null);
+assert.equal(eventResult({...event,data:{object:{...event.data.object,currency:'usd'}}}),null);
+assert.equal(eventResult({...event,data:{object:{...event.data.object,amount_total:0}}}),null);
 assert.equal(eventResult({...event,data:{object:{...event.data.object,payment_status:'unpaid'}}}),null);
 assert.equal(eventResult({...event,type:'checkout.session.async_payment_failed'}).state,'failed');
+assert.equal(matchesOrder({...eventResult(event),amount:900},order),false);
 assert.throws(()=>verifyLiveWebhook('raw','bad',env,()=>({webhooks:{constructEvent(){throw Error('Invalid signature')}}})));
 assert.equal(verifyLiveWebhook('raw','valid',env,()=>({webhooks:{constructEvent(){return event}}})).state,'paid');
 console.log('PASS: production guard, test key rejection, database isolation guard, server-side prices, consent, live checkout, webhook signature and order matching');
