@@ -2,13 +2,16 @@ import {randomUUID,timingSafeEqual,createHash,createHmac} from 'node:crypto';
 import {CATALOG,liveConfiguration,createLiveSession,ORIGIN} from '../lib/live-payment.js';
 import {liveDb,encryptDetails,decryptDetails,notifyPaid,missingSchema,maskEmail,maskSubject} from '../lib/live-storage.js';
 import {checkRateLimit} from '../lib/live-rate-limit.js';
+import {bearerToken,staticAdminAuthorized,createAdminSession,readAdminSession,revokeAdminSession} from '../lib/live-admin.js';
+import {totpConfigured,consumeAdminTotp} from '../lib/live-totp.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
 const response=(body,status=200,extra={})=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex',...extra}});
 const limited=retryAfter=>response({error:'Твърде много заявки. Опитайте по-късно.'},429,{'Retry-After':String(retryAfter||60)});
 const isEmail=e=>typeof e==='string'&&e.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const equal=(a,b)=>typeof a==='string'&&typeof b==='string'&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-const authorized=(req,env)=>/^[a-zA-Z0-9_-]{32,128}$/.test(env.ESPRAVKI_LIVE_ADMIN_TOKEN||'')&&equal(req.headers.get('authorization')||'','Bearer '+env.ESPRAVKI_LIVE_ADMIN_TOKEN);
+const ADMIN_ACTIONS=['admin','admin-reveal','admin-login','admin-logout','deliver','notify','withdraw-notify'];
+const PAGE_SIZE=50;
 const validOrigin=req=>['https://espravki.bg','https://www.espravki.bg'].includes(req.headers.get('origin'));
 const withdrawalToken=(id,env)=>createHmac('sha256',env.ESPRAVKI_LIVE_DATA_KEY).update('withdraw-v1:'+id).digest('hex');
 export function validateOrder(b){
@@ -48,14 +51,47 @@ function matchesSearch(o,d,q){
  if(!q)return true;
  return [o.id,o.service,d.region,d.subject,d.email].some(v=>String(v||'').toLocaleLowerCase('bg').includes(q));
 }
+function orderState(o){return o.withdrawal_requested_at?'withdrawn':o.pdf_sent_at?'done':o.status==='paid'?'paid':'pending'}
+function clampPage(value){const n=Number.parseInt(value,10);return Number.isSafeInteger(n)&&n>0?Math.min(n,10000):1}
 async function readAdminQuery(req){
- if(req.method==='GET')return '';
- if(!req.headers.get('content-type')?.includes('application/json'))return '';
+ const empty={q:'',page:1,pageSize:PAGE_SIZE,filter:'all',service:'all'};
+ if(req.method==='GET')return empty;
+ if(!req.headers.get('content-type')?.includes('application/json'))return empty;
  const raw=await req.text();
  if(Buffer.byteLength(raw)>2048)throw Error('bad admin query');
- if(!raw)return '';
+ if(!raw)return empty;
  const body=JSON.parse(raw);
- return typeof body?.q==='string'?body.q.toLocaleLowerCase('bg').trim().slice(0,120):'';
+ return {
+  q:typeof body?.q==='string'?body.q.toLocaleLowerCase('bg').trim().slice(0,120):'',
+  page:clampPage(body?.page),
+  pageSize:PAGE_SIZE,
+  filter:['all','paid','done','withdrawn'].includes(body?.filter)?body.filter:'all',
+  service:['all','regional','national','property'].includes(body?.service)?body.service:'all'
+ };
+}
+function pageResult(orders,page,pageSize,total){
+ const pages=Math.max(1,Math.ceil(total/pageSize)||1),safePage=Math.min(page,pages);
+ return {orders,page:safePage,pageSize,total,pages};
+}
+async function readJsonBody(req,limit=2048){
+ if(!req.headers.get('content-type')?.includes('application/json'))return {};
+ const raw=await req.text();
+ if(Buffer.byteLength(raw)>limit)throw Error('bad admin body');
+ if(!raw)return {};
+ const body=JSON.parse(raw);
+ return body&&typeof body==='object'?body:{};
+}
+async function authorizeAdminSession(req,env,deps){
+ const token=bearerToken(req);
+ if(!/^[A-Za-z0-9_-]{32,128}$/.test(token))return {ok:false};
+ const sql=await (deps.liveDb||liveDb)(env);
+ try{
+  const session=await (deps.readAdminSession||readAdminSession)(sql,token);
+  return session?{ok:true,mode:'session',sql}:{ok:false,sql};
+ }catch(err){
+  if(missingSchema(err))return {ok:false,sql,missing:true};
+  throw err;
+ }
 }
 export async function handler(req,env=process.env,deps={liveDb,createLiveSession}){
  const url=new URL(req.url),action=url.searchParams.get('action')||'',c=liveConfiguration(env);
@@ -63,16 +99,39 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
  if(!c.checks.production||!c.checks.database||!c.checks.dataKey)return response({error:'Услугата все още не е активна.'},503);
  if(req.method==='POST'&&!validOrigin(req))return response({error:'Недопустим произход.'},403);
  if(action==='checkout'&&req.method==='POST'&&!c.ready)return response({error:'Онлайн плащанията още не са активни.'},503);
- const admin=['admin','admin-reveal','deliver','notify','withdraw-notify'].includes(action);
+ const admin=ADMIN_ACTIONS.includes(action);
  try{
+  if(action==='admin-login'&&req.method==='POST'){
+   const gate=await enforceLimit(req,env,'admin-auth',deps);
+   if(!gate.allowed)return limited(gate.retryAfter);
+   if(!staticAdminAuthorized(req,env))return response({error:'Невалиден достъп.'},401);
+   if(!totpConfigured(env))return response({error:'Двуфакторната защита не е настроена. Входът е отказан.'},503);
+   let body;try{body=await readJsonBody(req)}catch{return response({error:'Невалидна заявка.'},400)}
+   const sql=await deps.liveDb(env);
+   try{
+    if(!await (deps.consumeAdminTotp||consumeAdminTotp)(sql,env.ESPRAVKI_LIVE_ADMIN_TOTP_SECRET,body.totp))return response({error:'Невалиден или вече използван код.'},401);
+    const session=await (deps.createAdminSession||createAdminSession)(sql);
+    return response({session:session.token,expiresIn:session.expiresIn,mode:'session'});
+   }catch(err){
+    if(missingSchema(err))return response({error:'Админ сесиите не са активирани. Приложете миграцията и опитайте отново.'},503);
+    throw err;
+   }
+  }
   if(admin){
-   if(!authorized(req,env)){
+   const access=await authorizeAdminSession(req,env,deps);
+   if(!access.ok){
     const gate=await enforceLimit(req,env,'admin-auth',deps);
     if(!gate.allowed)return limited(gate.retryAfter);
+    if(access.missing)return response({error:'Админ сесиите не са активирани. Приложете миграцията и опитайте отново.'},503);
     return response({error:'Невалиден достъп.'},401);
    }
    const gate=await enforceLimit(req,env,'admin',deps);
    if(!gate.allowed)return limited(gate.retryAfter);
+   if(action==='admin-logout'&&req.method==='POST'){
+    const sql=access.sql||await deps.liveDb(env);
+    try{await (deps.revokeAdminSession||revokeAdminSession)(sql,bearerToken(req))}catch(err){if(!missingSchema(err))throw err}
+    return response({ok:true});
+   }
   }else if(['checkout','status','withdraw-link','withdraw-confirm'].includes(action)){
    const gate=await enforceLimit(req,env,action,deps);
    if(!gate.allowed)return limited(gate.retryAfter);
@@ -109,7 +168,9 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
     return response({url:await checkoutUrl(sql,raced,details,env,deps)});
    }
    const session=await deps.createLiveSession({...b,id},env);
-   await sql`UPDATE espravki_live_orders SET session_id=${session.id} WHERE id=${id}`;
+   await sql`UPDATE espravki_live_orders SET session_id=${session.id} WHERE id=${id} AND session_id IS NULL`;
+   const saved=(await sql`SELECT session_id FROM espravki_live_orders WHERE id=${id}`)[0];
+   if(saved?.session_id&&saved.session_id!==session.id)throw Error('Checkout session mismatch');
    return response({url:session.url});
   }
   if(action==='status'&&req.method==='GET'){
@@ -118,9 +179,19 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    return o?response({orderStatus:o.status}):response({error:'Няма заявка.'},404);
   }
   if(action==='admin'&&(req.method==='GET'||req.method==='POST')){
-   let q='';try{q=await readAdminQuery(req)}catch{return response({error:'Невалидна заявка.'},400)}
-   const sql=await deps.liveDb(env);const rows=await sql`SELECT * FROM espravki_live_orders WHERE status='paid' ORDER BY created_at DESC LIMIT 100`;
-   return response({orders:rows.flatMap(o=>{const d=decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);return matchesSearch(o,d,q)?[orderView(o,d,false)]:[]})});
+   let query;try{query=await readAdminQuery(req)}catch{return response({error:'Невалидна заявка.'},400)}
+   const sql=await deps.liveDb(env);
+   const view=o=>{const d=decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);return matchesSearch(o,d,query.q)&& (query.filter==='all'||orderState(o)===query.filter)&&(query.service==='all'||o.service===query.service)?orderView(o,d,false):null};
+   if(query.q||query.filter!=='all'||query.service!=='all'){
+    const rows=await sql`SELECT * FROM espravki_live_orders WHERE status='paid' ORDER BY created_at DESC`;
+    const matched=rows.flatMap(o=>{const item=view(o);return item?[item]:[]});
+    const pages=Math.max(1,Math.ceil(matched.length/query.pageSize)||1),page=Math.min(query.page,pages),start=(page-1)*query.pageSize;
+    return response(pageResult(matched.slice(start,start+query.pageSize),page,query.pageSize,matched.length));
+   }
+   const total=Number((await sql`SELECT COUNT(*)::int AS n FROM espravki_live_orders WHERE status='paid'`)[0]?.n||0);
+   const pages=Math.max(1,Math.ceil(total/query.pageSize)||1),page=Math.min(query.page,pages),offset=(page-1)*query.pageSize;
+   const rows=await sql`SELECT * FROM espravki_live_orders WHERE status='paid' ORDER BY created_at DESC LIMIT ${query.pageSize} OFFSET ${offset}`;
+   return response(pageResult(rows.flatMap(o=>{const item=view(o);return item?[item]:[]}),page,query.pageSize,total));
   }
   if(action==='admin-reveal'&&req.method==='POST'){
    const id=url.searchParams.get('id');if(!UUID.test(id||''))return response({error:'Невалиден номер.'},400);
