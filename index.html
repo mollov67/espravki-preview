@@ -9,64 +9,81 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
 body{margin:0;background:#061635;color:#fff;font:16px/1.45 Arial,sans-serif;min-height:100vh}
-.skip{position:absolute;left:50%;top:-48px;z-index:20;transform:translateX(-50%);background:#fff;color:#061635;padding:10px 14px;border-radius:8px;font-weight:700}
-.skip:focus{top:12px}
+.skip{position:absolute;left:50%;top:0;z-index:20;transform:translate(-50%,-120%);background:#fff;color:#061635;padding:10px 14px;border-radius:8px;font-weight:700}
+.skip:focus{transform:translate(-50%,12px)}
 header{border-bottom:1px solid #164477}
 nav{max-width:1220px;margin:auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:30px;font-weight:800;letter-spacing:-1px;color:white;text-decoration:none;display:flex;align-items:center;gap:12px}
+.brand{font-size:30px;font-weight:800;letter-spacing:-1px;color:white;text-decoration:none;display:flex;align-items:center;gap:12px;min-height:44px}
 .mark{font-size:38px;color:#00c7f7;line-height:1}
 .links{display:flex;gap:20px;font-weight:600}
-.links a{color:white;text-underline-offset:5px;font-size:15px}
-main{max-width:1220px;margin:auto;padding:55px 24px 0}
-.test{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#a6c8e9;font-size:13px;margin:0 0 15px}
+.links a{color:white;text-underline-offset:5px;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:1220px;margin:auto;padding:36px 24px 0}
+.intro{margin:0 0 18px}
+.intro h1{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.4px}
+.intro p{margin:0;color:#d5e7fb;max-width:46rem}
+.chooser{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.chooser a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #4d7eae;border-radius:10px;color:#fff;text-decoration:none;font-weight:700;background:#102441}
+.chooser a:hover,.chooser a:focus-visible{background:#193a5e}
+.test{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d5e7fb;font-size:14px;margin:16px 0 15px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{background:#f8faff;color:#0a1730;border:1px solid #8fcaff;border-radius:16px;padding:15px;display:flex;flex-direction:column;box-shadow:0 0 18px #00aaff13}
+.card{background:#f8faff;color:#0a1730;border:1px solid #8fcaff;border-radius:16px;padding:15px;display:flex;flex-direction:column;box-shadow:0 8px 18px #00000033;scroll-margin-top:16px}
 .head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:57px}
-.symbol{font-size:28px;color:#006af5;line-height:1}
+.symbol{font-size:28px;color:#0057d9;line-height:1}
 .head h2{margin:0;font-size:17px;line-height:1.15;letter-spacing:-.3px}
-.head small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+.scope{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:999px;background:#d7e9ff;color:#003a8c;font-size:13px;font-weight:800}
 .price{white-space:nowrap;font-size:17px;font-weight:800;background:#cbe4ff;color:#003bc7;border-radius:8px;padding:6px 9px}
 .listtitle{font-size:13px;background:#dceee4;color:#142e23;font-weight:800;border-radius:8px;padding:5px 8px;margin:8px 0}
 .acts{list-style:none;padding:0;margin:0 0 14px;columns:2;column-gap:13px;font-size:12px;line-height:1.45;flex:1}
 .acts li{break-inside:avoid;display:flex;align-items:baseline;gap:5px;margin:2px 0}
-.acts li::before{content:'✓';font-size:9px;color:white;background:#138b36;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px;flex-shrink:0}
+.acts li::before{content:'✓';font-size:9px;color:white;background:#0d6b28;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px;flex-shrink:0}
 .actions{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:auto}
 .button,button{cursor:pointer;font:inherit;font-weight:700;border-radius:10px;border:0;padding:10px 12px;min-height:44px}
 .example{background:white;border:1.5px solid #0756ec;color:#0646d3}
-.primary{background:#078624;color:white;border:1px solid #087321}
-.primary:hover{background:#086b21}
+.primary{background:#0d6b28;color:white;border:1px solid #0b5c22}
+.primary:hover{background:#0b5c22}
 button:disabled{opacity:.55;cursor:not-allowed}
 .note{text-align:center;margin:26px 0 18px;font-size:16px}
 .process{border-top:2px solid #00c8fa;max-width:950px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:22px;padding:22px 4px;font-size:16px;list-style:none}
 .process .arrow{color:#8edfff}
-.legal{max-width:1200px;margin: min(150px,18vh) auto 0;border-top:1px solid #254266;padding:25px 24px;color:#b1c8e1;font-size:13px}
-.legal a{color:#d5e7fb}
+.legal{max-width:1200px;margin: min(150px,18vh) auto 0;border-top:1px solid #254266;padding:25px 24px;color:#d5e7fb;font-size:13px}
+.legal a{color:#e7f2ff;display:inline-flex;align-items:center;min-height:44px}
 .legal summary{cursor:pointer;color:#d5e7fb;margin:8px 0}
 .dialog{width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid #aacff1;border-radius:17px;padding:20px;background:#f8faff;color:#14243c}
 .dialog::backdrop{background:#010a21ba}
 .dialog h2{margin:0 44px 12px 0;font-size:23px}
 .close{position:absolute;right:10px;top:10px;background:#e4edf7;color:#0c2348;padding:5px 11px;min-width:44px;min-height:44px}
 .field{display:block;margin:12px 0;font-size:14px;font-weight:600}
-.field input,.field select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #b6cadd;border-radius:9px;font:inherit;background:white;min-height:44px}
-.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:400;margin:12px 0}
-.check input{width:18px;height:18px;flex-shrink:0;margin-top:2px}
+.field input,.field select{display:block;width:100%;margin-top:5px;padding:12px;border:2px solid #4a6d8c;border-radius:9px;font:inherit;background:white;min-height:44px;color:#14243c}
+.field input::placeholder{color:#4a5d70}
+.hint{display:block;margin-top:5px;font-size:13px;font-weight:400;color:#334155}
+.error{display:block;margin-top:5px;font-size:13px;font-weight:700;color:#9a3412}
+.field input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:#9a3412;background:#fff7ed}
+.check{display:flex;flex-wrap:wrap;align-items:flex-start;gap:9px;font-size:13px;font-weight:400;margin:12px 0}
+.check input{width:24px;height:24px;flex-shrink:0;margin-top:1px}
+.check .error{flex:1 0 100%;margin-left:33px}
 .warn{background:#fff0d9;color:#75480c;padding:10px;border-radius:8px;font-size:13px}
 .full{width:100%;margin-top:10px}
 .preview{width:100%;height:auto;display:block}
 .dialog a{display:inline-flex;align-items:center;min-height:44px;color:#0646d3;font-weight:700}
 .status{background:#e2eefb;padding:12px;border-radius:9px;margin:12px 0;font-size:14px}
+.status.error{background:#fff7ed;color:#9a3412}
 .admin{color:white;background:#061635;border:1px solid #41618a;padding:13px;border-radius:10px;overflow:auto}
 .admin table{border-collapse:collapse;font-size:12px;min-width:500px}
 .admin th,.admin td{padding:7px;border-bottom:1px solid #3c5371;text-align:left}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #00aaff;outline-offset:3px}
+.req{font-weight:700}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7ec8ff;outline-offset:3px}
+.card a:focus-visible,.card button:focus-visible,.dialog a:focus-visible,.dialog button:focus-visible,.dialog input:focus-visible,.dialog select:focus-visible{outline:3px solid #0b4f9c;outline-offset:3px}
 @media(max-width:850px){
  nav{padding:14px 14px;flex-wrap:wrap}
  .brand{font-size:23px;gap:7px}
  .mark{font-size:30px}
  .links{gap:12px}
- .links a{font-size:13px;min-height:44px;display:inline-flex;align-items:center}
- main{max-width:540px;padding:18px 10px 0}
+ .links a{font-size:13px}
+ main{max-width:540px;padding:16px 10px 0}
+ .intro h1{font-size:24px}
  .cards{grid-template-columns:1fr;gap:10px}
  .card{padding:12px}
  .head{min-height:42px}
@@ -78,8 +95,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
  .note{margin:15px 0 11px;font-size:13px}
  .process{gap:9px;font-size:13px;justify-content:center;padding:15px 4px}
  .legal{margin-top:65px}
- .test{font-size:12px}
+ .test{font-size:13px}
  .price{font-size:15px}
+}
+@media(max-width:400px){
+ .chooser{display:grid;grid-template-columns:1fr}
+ .process{flex-direction:column;align-items:flex-start;gap:6px}
+ .process .arrow{display:none}
+ .head{grid-template-columns:auto 1fr;grid-template-areas:"icon title" "icon price"}
+ .symbol{grid-area:icon}
+ .head h2{grid-area:title}
+ .price{grid-area:price;justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
 }
 .legal .admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #41688e;border-radius:8px;color:#d5e7fb;text-decoration:none;font-weight:600;background:#102441}
 .legal .admin-entry:hover,.legal .admin-entry:focus-visible{background:#193a5e;outline:2px solid #83c3ff;outline-offset:2px}
@@ -94,6 +123,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 </nav>
 </header>
 <main id="main">
+<div class="intro">
+<h1>Изберете услуга</h1>
+<p>Трите карти са отделни услуги. Изберете една според нужния обхват, после прегледайте пример или отворете заявката.</p>
+<ul class="chooser">
+<li><a href="#service-regional">Избрана област · 5,00 €</a></li>
+<li><a href="#service-national">Всички области · 9,00 €</a></li>
+<li><a href="#service-property">Справка за имот · 20,00 €</a></li>
+</ul>
+</div>
 <div class="test"><span id="availability" role="status" aria-live="polite">Проверяваме наличността на услугите…</span></div>
 <div class="cards" id="cards"></div>
 <p class="note">Крайни цени с включени такси</p>
@@ -119,6 +157,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 <button class="close" type="button" aria-label="Затвори" id="modal-close">×</button>
 <div id="content"></div>
 </dialog>
+<script src="/order-form.js"></script>
 <script>
 const catalog=[{id:'regional',title:'Справка за лице / фирма',subtitle:'Избрана област',price:5,icon:'📍'},{id:'national',title:'Справка за лице / фирма',subtitle:'Всички области',price:9,icon:'📍'},{id:'property',title:'Справка за имот',subtitle:'',price:20,icon:'⌂'}];
 const acts=['Покупко-продажби','Дарения и замени','Делби','Констативни актове','Ипотеки','Подновяване на ипотеки','Възбрани','Договори за наем','Аренда','Право на строеж','Завещания','Искови молби','Съдебни решения','Заличавания','Други вписани актове'];
@@ -127,22 +166,27 @@ const money=n=>n.toFixed(2).replace('.',',')+' €';
 const modal=document.getElementById('modal'), content=document.getElementById('content');
 let lastFocus=null;
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function serviceName(x){return x.subtitle?x.title+', '+x.subtitle.toLowerCase():x.title}
 function openModal(){lastFocus=document.activeElement;modal.showModal();const title=document.getElementById('modal-title');if(title){title.tabIndex=-1;title.focus()}}
 document.getElementById('modal-close').onclick=()=>modal.close();
 modal.addEventListener('close',()=>{if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus()});
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 const cards=document.getElementById('cards');
 catalog.forEach((x,i)=>{
  const article=el('article','card');
+ article.id='service-'+x.id;
  const head=el('div','head');
  const symbol=el('span','symbol',x.icon);symbol.setAttribute('aria-hidden','true');
- const h2=el('h2','',x.title);if(x.subtitle)h2.append(el('small','',x.subtitle));
+ const h2=el('h2','',x.title);h2.id='title-'+x.id;
+ if(x.subtitle)h2.append(el('span','scope',x.subtitle));
  head.append(symbol,h2,el('span','price',money(x.price)));
  const list=el('ul','acts');acts.forEach(a=>list.append(el('li','',a)));
  const actions=el('div','actions');
- const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>example(i);
- const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>order(i);
+ const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.setAttribute('aria-label','Пример: '+serviceName(x));exampleBtn.onclick=()=>example(i);
+ const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.setAttribute('aria-label','Заяви услуга: '+serviceName(x)+', '+money(x.price));orderBtn.onclick=()=>order(i);
  actions.append(exampleBtn,orderBtn);
  article.append(head,el('div','listtitle','Какво може да съдържа справката?'),list,actions);
+ article.setAttribute('aria-labelledby','title-'+x.id);
  cards.append(article);
 });
 function example(i){
@@ -156,42 +200,93 @@ function example(i){
 
 let ready=false;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
+function hintFor(id,text){const n=el('span','hint',text);n.id=id;return n}
+function errorFor(id){const n=el('span','error');n.id=id;n.hidden=true;return n}
+function fieldMessage(field,form){
+ return EspravkiForm.fieldError(field,form);
+}
+function setFieldState(field,message){
+ const err=document.getElementById(EspravkiForm.errorIdFor(field));
+ if(message){
+  field.setAttribute('aria-invalid','true');
+  if(err){err.hidden=false;err.textContent=message}
+ }else{
+  field.removeAttribute('aria-invalid');
+  if(err){err.hidden=true;err.textContent=''}
+ }
+}
+function validateOrderForm(form){
+ let first=null;
+ [...form.elements].forEach(field=>{
+  if(!field.name||field.disabled||field.type==='submit')return;
+  field.setCustomValidity('');
+  const message=fieldMessage(field,form);
+  if(message){
+   field.setCustomValidity(message);
+   setFieldState(field,message);
+   if(!first)first=field;
+  }else setFieldState(field,'');
+ });
+ if(first){first.focus();return false}
+ return true;
+}
+function bindFieldHelp(form){
+ form.noValidate=true;
+ form.addEventListener('input',e=>{if(e.target&&e.target.id)setFieldState(e.target,'')});
+ form.addEventListener('change',e=>{if(e.target&&e.target.id)setFieldState(e.target,'')});
+ form.addEventListener('submit',e=>{if(!validateOrderForm(form)){e.preventDefault();e.stopImmediatePropagation()}},true);
+ form.addEventListener('change',e=>{
+  if(!e.target||e.target.id!=='subjectType')return;
+  queueMicrotask(()=>{
+   const t=e.target.value,caption=document.getElementById('subjectLabel');
+   if(!caption)return;
+   caption.append(' ',el('span','req','*'));
+   document.getElementById('subject-hint').textContent=t==='company'?'Въведете 9 или 13 цифри, без интервали.':t==='name'?'Въведете само първите 4 цифри от ЕГН.':'Въведете точно 10 цифри, без интервали.';
+   setFieldState(document.getElementById('subject'),'');
+  });
+ });
+}
 function order(i){
  const x=catalog[i];
  content.replaceChildren();
  const title=el('h2','',x.title);title.id='modal-title';
  content.append(title);
- if(!ready){if(x.subtitle)content.append(el('p','',x.subtitle+' · '+money(x.price)));else content.append(el('p','',money(x.price)));content.append(el('p','','Онлайн заявките ще бъдат достъпни скоро.'));openModal();return;}
+ if(!ready){if(x.subtitle)content.append(el('p','',x.subtitle+' · '+money(x.price)));else content.append(el('p','',money(x.price)));content.append(el('p','','Онлайн заявките ще бъдат достъпни скоро.'));const see=el('button','example full','Виж пример за тази услуга');see.type='button';see.onclick=()=>example(i);content.append(see);openModal();return;}
  content.append(el('p','',(x.subtitle?x.subtitle+' · ':'')+money(x.price)));
+ content.append(el('p','hint','Полетата със звезда са задължителни. Проверете данните преди плащане.'));
  const form=el('form');form.id='form';
  if(i===0){
-  const label=el('label','field','Област');
-  const select=el('select');select.name='region';select.required=true;
+  const label=el('label','field');
+  const caption=el('span','','Област ');caption.append(el('span','req','*'));
+  const select=el('select');select.name='region';select.id='region';select.required=true;select.setAttribute('aria-describedby','region-hint region-error');
   select.append(new Option('Изберете област',''));
   regions.forEach(r=>select.append(new Option(r,r)));
-  label.append(select);form.append(label);
+  label.append(caption,select,hintFor('region-hint','Изберете областта, в която да се търси справката.'),errorFor('region-error'));form.append(label);
  }
  if(i===2){
-  const label=el('label','field','Кадастрален идентификатор');
-  const input=el('input');input.name='subject';input.required=true;input.maxLength=60;input.placeholder='00000.0.0';input.autocomplete='off';
-  label.append(input);form.append(label);
+  const label=el('label','field');
+  const caption=el('span','','Кадастрален идентификатор ');caption.append(el('span','req','*'));
+  const input=el('input');input.name='subject';input.id='subject';input.required=true;input.maxLength=60;input.placeholder='00000.0.0';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-describedby','subject-hint subject-error');
+  label.append(caption,input,hintFor('subject-hint','Въведете идентификатора както е в документа, например 00000.0.0. Може да има още части след точка.'),errorFor('subject-error'));form.append(label);
  }else{
   const typeLabel=el('label','field','Вид справка');
   const type=el('select');type.name='subjectType';type.id='subjectType';
   type.append(new Option('Физическо лице — ЕГН','person'),new Option('Фирма — ЕИК','company'),new Option('Три имена и първите 4 цифри от ЕГН','name'));
   typeLabel.append(type);
-  const nameField=el('label','field','Три имена');nameField.id='nameField';nameField.hidden=true;
-  const name=el('input');name.name='name';name.maxLength=120;name.disabled=true;name.autocomplete='name';
-  nameField.append(name);
+  const nameField=el('label','field');nameField.id='nameField';nameField.hidden=true;
+  const nameCaption=el('span','','Три имена ');nameCaption.append(el('span','req','*'));
+  const name=el('input');name.name='name';name.id='personName';name.maxLength=120;name.disabled=true;name.autocomplete='name';name.setAttribute('aria-describedby','personName-hint personName-error');
+  nameField.append(nameCaption,name,hintFor('personName-hint','Въведете поне три имена, както са в документа.'),errorFor('personName-error'));
   const subjectLabel=el('label','field');
-  const subjectCaption=el('span','','ЕГН');subjectCaption.id='subjectLabel';
-  const subject=el('input');subject.name='subject';subject.id='subject';subject.required=true;subject.inputMode='numeric';subject.pattern='[0-9]{10}';subject.maxLength=10;subject.autocomplete='off';
-  subjectLabel.append(subjectCaption,subject);
+  const subjectCaption=el('span','','ЕГН ');subjectCaption.id='subjectLabel';subjectCaption.append(el('span','req','*'));
+  const subject=el('input');subject.name='subject';subject.id='subject';subject.required=true;subject.inputMode='numeric';subject.pattern='[0-9]{10}';subject.maxLength=10;subject.autocomplete='off';subject.spellcheck=false;subject.setAttribute('aria-describedby','subject-hint subject-error');
+  subjectLabel.append(subjectCaption,subject,hintFor('subject-hint','Въведете точно 10 цифри, без интервали.'),errorFor('subject-error'));
   form.append(typeLabel,nameField,subjectLabel);
  }
- const emailLabel=el('label','field','Имейл за готовия PDF');
- const email=el('input');email.name='email';email.type='email';email.required=true;email.maxLength=254;email.autocomplete='email';
- emailLabel.append(email);form.append(emailLabel);
+ const emailLabel=el('label','field');
+ const emailCaption=el('span','','Имейл за готовия PDF ');emailCaption.append(el('span','req','*'));
+ const email=el('input');email.name='email';email.id='email';email.type='email';email.required=true;email.maxLength=254;email.autocomplete='email';email.setAttribute('aria-describedby','email-hint email-error');
+ emailLabel.append(emailCaption,email,hintFor('email-hint','На този адрес ще бъде изпратена готовата справка.'),errorFor('email-error'));form.append(emailLabel);
  const checks=[
   ['authority','Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни.'],
   ['terms',null],
@@ -200,7 +295,7 @@ function order(i){
  ];
  checks.forEach(([name,text])=>{
   const label=el('label','check');
-  const box=el('input');box.name=name;box.type='checkbox';box.required=true;
+  const box=el('input');box.name=name;box.id=name;box.type='checkbox';box.required=true;box.setAttribute('aria-describedby',name+'-error');
   label.append(box);
   if(name==='terms'){
    const span=el('span');
@@ -209,12 +304,14 @@ function order(i){
    span.append(a,'.');
    label.append(span);
   }else label.append(text);
+  label.append(errorFor(name+'-error'));
   form.append(label);
  });
  const status=el('p','status','Получаване до 1 работен ден след потвърдено плащане.');status.id='formstatus';status.setAttribute('role','status');
  const submit=el('button','primary full','Поръчай и плати · '+money(x.price));submit.type='submit';
  form.append(status,submit);
  content.append(form);
+ bindFieldHelp(form);
  openModal();
  const type=document.getElementById('subjectType');
  if(type)type.onchange=()=>{const t=type.value, input=document.getElementById('subject'),name=document.querySelector('[name=name]');input.value='';input.maxLength=t==='company'?13:t==='name'?4:10;input.pattern=t==='company'?'[0-9]{9}|[0-9]{13}':t==='name'?'[0-9]{4}':'[0-9]{10}';document.getElementById('subjectLabel').textContent=t==='company'?'ЕИК':t==='name'?'Първи 4 цифри от ЕГН':'ЕГН';document.getElementById('nameField').hidden=t!=='name';name.disabled=t!=='name';name.required=t==='name';};
