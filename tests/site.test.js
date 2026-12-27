@@ -47,6 +47,8 @@ assert.match(admin,/Платени, за обработка/);
 assert.match(admin,/Всички услуги/);
 assert.match(admin,/Сесията изтече поради неактивност/);
 assert.match(admin,/maskEmail/);
+assert.match(admin,/clearSession\('Невалиден достъп\.',true\)/);
+assert.match(admin,/placeholder="Търси заявка"/);
 assert.match(admin,/IDLE_MS=15\*60\*1000/);
 assert.doesNotMatch(admin,/Инструкции/);
 assert.match(index,/requestId/);
