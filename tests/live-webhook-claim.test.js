@@ -6,7 +6,7 @@ const result={orderId,sessionId:'cs_live_FakeFixture',amount:500,currency:'eur',
 let order={id:orderId,service:'regional',amount:500,sessionId:null,status:'pending'};
 async function paySql(strings,...values){
  const text=strings.join('?');
- if(text.includes('SELECT id, service, amount, session_id AS'))return [{...order}];
+ if(text.includes('SELECT id, service, amount, status, session_id AS'))return [{...order}];
  if(text.includes('SET session_id=')&&text.includes('AND session_id IS NULL')){
   if(!order.sessionId)order.sessionId=values[0];
   return [];
@@ -20,6 +20,7 @@ async function paySql(strings,...values){
 assert.equal(await updatePayment(paySql,result),true);
 assert.equal(order.sessionId,result.sessionId);
 assert.equal(order.status,'paid');
+assert.equal(await updatePayment(paySql,result),true);
 
 order={id:orderId,service:'regional',amount:500,sessionId:null,status:'pending'};
 assert.equal(await updatePayment(paySql,{...result,amount:900}),false);

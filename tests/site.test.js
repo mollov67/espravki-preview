@@ -62,6 +62,8 @@ assert.match(admin,/clearSession\('Сесията е изтекла или до�
 assert.match(admin,/placeholder="Търси заявка"/);
 assert.match(admin,/IDLE_MS=15\*60\*1000/);
 assert.match(admin,/admin-login/);
+assert.match(admin,/id="totp"/);
+assert.match(admin,/id="prevTop"/);
 assert.match(admin,/Страница /);
 assert.doesNotMatch(admin,/Инструкции/);
 assert.match(index,/requestId/);

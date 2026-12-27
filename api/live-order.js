@@ -3,6 +3,7 @@ import {CATALOG,liveConfiguration,createLiveSession,ORIGIN} from '../lib/live-pa
 import {liveDb,encryptDetails,decryptDetails,notifyPaid,missingSchema,maskEmail,maskSubject} from '../lib/live-storage.js';
 import {checkRateLimit} from '../lib/live-rate-limit.js';
 import {bearerToken,staticAdminAuthorized,createAdminSession,readAdminSession,revokeAdminSession} from '../lib/live-admin.js';
+import {totpConfigured,consumeAdminTotp} from '../lib/live-totp.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
 const response=(body,status=200,extra={})=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex',...extra}});
@@ -72,8 +73,15 @@ function pageResult(orders,page,pageSize,total){
  const pages=Math.max(1,Math.ceil(total/pageSize)||1),safePage=Math.min(page,pages);
  return {orders,page:safePage,pageSize,total,pages};
 }
-async function authorizeAdmin(req,env,deps){
- if(staticAdminAuthorized(req,env))return {ok:true,mode:'static'};
+async function readJsonBody(req,limit=2048){
+ if(!req.headers.get('content-type')?.includes('application/json'))return {};
+ const raw=await req.text();
+ if(Buffer.byteLength(raw)>limit)throw Error('bad admin body');
+ if(!raw)return {};
+ const body=JSON.parse(raw);
+ return body&&typeof body==='object'?body:{};
+}
+async function authorizeAdminSession(req,env,deps){
  const token=bearerToken(req);
  if(!/^[A-Za-z0-9_-]{32,128}$/.test(token))return {ok:false};
  const sql=await (deps.liveDb||liveDb)(env);
@@ -93,31 +101,35 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
  if(action==='checkout'&&req.method==='POST'&&!c.ready)return response({error:'Онлайн плащанията още не са активни.'},503);
  const admin=ADMIN_ACTIONS.includes(action);
  try{
+  if(action==='admin-login'&&req.method==='POST'){
+   const gate=await enforceLimit(req,env,'admin-auth',deps);
+   if(!gate.allowed)return limited(gate.retryAfter);
+   if(!staticAdminAuthorized(req,env))return response({error:'Невалиден достъп.'},401);
+   if(!totpConfigured(env))return response({error:'Двуфакторната защита не е настроена. Входът е отказан.'},503);
+   let body;try{body=await readJsonBody(req)}catch{return response({error:'Невалидна заявка.'},400)}
+   const sql=await deps.liveDb(env);
+   try{
+    if(!await (deps.consumeAdminTotp||consumeAdminTotp)(sql,env.ESPRAVKI_LIVE_ADMIN_TOTP_SECRET,body.totp))return response({error:'Невалиден или вече използван код.'},401);
+    const session=await (deps.createAdminSession||createAdminSession)(sql);
+    return response({session:session.token,expiresIn:session.expiresIn,mode:'session'});
+   }catch(err){
+    if(missingSchema(err))return response({error:'Админ сесиите не са активирани. Приложете миграцията и опитайте отново.'},503);
+    throw err;
+   }
+  }
   if(admin){
-   const access=await authorizeAdmin(req,env,deps);
+   const access=await authorizeAdminSession(req,env,deps);
    if(!access.ok){
     const gate=await enforceLimit(req,env,'admin-auth',deps);
     if(!gate.allowed)return limited(gate.retryAfter);
+    if(access.missing)return response({error:'Админ сесиите не са активирани. Приложете миграцията и опитайте отново.'},503);
     return response({error:'Невалиден достъп.'},401);
    }
    const gate=await enforceLimit(req,env,'admin',deps);
    if(!gate.allowed)return limited(gate.retryAfter);
-   if(action==='admin-login'&&req.method==='POST'){
-    if(access.mode!=='static')return response({error:'Невалиден достъп.'},401);
-    const sql=access.sql||await deps.liveDb(env);
-    try{
-     const session=await (deps.createAdminSession||createAdminSession)(sql);
-     return response({session:session.token,expiresIn:session.expiresIn,mode:'session'});
-    }catch(err){
-     if(missingSchema(err))return response({mode:'static',expiresIn:0});
-     throw err;
-    }
-   }
    if(action==='admin-logout'&&req.method==='POST'){
-    if(access.mode==='session'){
-     const sql=access.sql||await deps.liveDb(env);
-     try{await (deps.revokeAdminSession||revokeAdminSession)(sql,bearerToken(req))}catch(err){if(!missingSchema(err))throw err}
-    }
+    const sql=access.sql||await deps.liveDb(env);
+    try{await (deps.revokeAdminSession||revokeAdminSession)(sql,bearerToken(req))}catch(err){if(!missingSchema(err))throw err}
     return response({ok:true});
    }
   }else if(['checkout','status','withdraw-link','withdraw-confirm'].includes(action)){
