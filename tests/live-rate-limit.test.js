@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bucketKey,clientAddress,consumeRateLimit,RATE_LIMITS} from '../lib/live-rate-limit.js';
+import {createHmac} from 'node:crypto';
+import {bucketKey,clientAddress,consumeRateLimit,deriveRateLimitKey,RATE_LIMITS} from '../lib/live-rate-limit.js';
+import {maskEmail,maskSubject} from '../lib/live-storage.js';
 
 const secret='a'.repeat(64);
 const req=new Request('https://www.espravki.bg/api/live-order?action=health',{headers:{'x-forwarded-for':'203.0.113.10, 10.0.0.1','x-real-ip':'198.51.100.20'}});
@@ -10,11 +12,16 @@ const key=bucketKey(secret,'checkout','203.0.113.10');
 assert.equal(key.length,64);
 assert.notEqual(key,bucketKey(secret,'checkout','203.0.113.11'));
 assert.equal(key.includes('203.0.113.10'),false);
+assert.notEqual(deriveRateLimitKey(secret).toString('hex'),secret);
+assert.notEqual(key,createHmac('sha256',secret).update('rate-v1:checkout:203.0.113.10').digest('hex'));
 assert.throws(()=>bucketKey('short','checkout','203.0.113.10'));
+assert.equal(maskEmail('fake.one@example.invalid'),'f•••@e•••');
+assert.equal(maskSubject('person','0000000000'),'••••••0000');
 
 const store=new Map();
 async function sql(strings,...values){
  const text=strings.join('?');
+ if(text.includes('DELETE FROM espravki_live_rate_limits'))return [];
  if(text.includes('INSERT INTO espravki_live_rate_limits')){
   const [bucket,,windowSec]=values;
   const now=Date.now();
@@ -37,6 +44,11 @@ assert.equal(RATE_LIMITS.checkout.limit>0,true);
 
 const webhook=readFileSync(new URL('../lib/live-webhook.js',import.meta.url),'utf8')+readFileSync(new URL('../api/live-webhook.js',import.meta.url),'utf8');
 assert.doesNotMatch(webhook,/rate-limit|checkRateLimit|consumeRateLimit/);
+const storage=readFileSync(new URL('../lib/live-storage.js',import.meta.url),'utf8');
+assert.doesNotMatch(storage,/ADD COLUMN IF NOT EXISTS request_id/);
+assert.doesNotMatch(storage,/espravki_live_rate_limits/);
+assert.doesNotMatch(storage,/espravki_live_webhook_events[\s\S]*CREATE TABLE/);
+assert.match(readFileSync(new URL('../migrations/20261227_hardening.sql',import.meta.url),'utf8'),/CREATE TABLE IF NOT EXISTS espravki_live_webhook_events/);
 for(const file of ['../api/live-order.js','../api/live-webhook.js','../lib/live-webhook.js','../lib/live-storage.js','../lib/live-payment.js','../lib/live-rate-limit.js']){
  const src=readFileSync(new URL(file,import.meta.url),'utf8');
  assert.doesNotMatch(src,/console\.(log|info|warn|error|debug)/);

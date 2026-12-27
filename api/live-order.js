@@ -1,6 +1,6 @@
 import {randomUUID,timingSafeEqual,createHash,createHmac} from 'node:crypto';
 import {CATALOG,liveConfiguration,createLiveSession,ORIGIN} from '../lib/live-payment.js';
-import {liveDb,encryptDetails,decryptDetails,notifyPaid} from '../lib/live-storage.js';
+import {liveDb,encryptDetails,decryptDetails,notifyPaid,missingSchema,maskEmail,maskSubject} from '../lib/live-storage.js';
 import {checkRateLimit} from '../lib/live-rate-limit.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
@@ -41,16 +41,29 @@ async function checkoutUrl(sql,order,details,env,deps){
  if(!order.session_id)await sql`UPDATE espravki_live_orders SET session_id=${session.id} WHERE id=${order.id} AND session_id IS NULL`;
  return session.url;
 }
+function orderView(o,d,reveal=false){
+ return {id:o.id,service:o.service,status:o.status,amount:o.amount,region:d.region,subject_type:d.subjectType,subject_sample:reveal?d.subject:maskSubject(d.subjectType,d.subject),customer_email:reveal?d.email:maskEmail(d.email),masked:!reveal,created_at:o.created_at,paid_at:o.paid_at,admin_notified_at:o.admin_notified_at,customer_notified_at:o.customer_notified_at,pdf_sent_at:o.pdf_sent_at,withdrawal_requested_at:o.withdrawal_requested_at,withdrawal_client_notified_at:o.withdrawal_customer_notified_at,withdrawal_admin_notified_at:o.withdrawal_admin_notified_at};
+}
+function matchesSearch(o,d,q){
+ if(!q)return true;
+ return [o.id,o.service,d.region,d.subject,d.email].some(v=>String(v||'').toLocaleLowerCase('bg').includes(q));
+}
+async function readAdminQuery(req){
+ if(req.method==='GET')return '';
+ if(!req.headers.get('content-type')?.includes('application/json'))return '';
+ const raw=await req.text();
+ if(Buffer.byteLength(raw)>2048)throw Error('bad admin query');
+ if(!raw)return '';
+ const body=JSON.parse(raw);
+ return typeof body?.q==='string'?body.q.toLocaleLowerCase('bg').trim().slice(0,120):'';
+}
 export async function handler(req,env=process.env,deps={liveDb,createLiveSession}){
  const url=new URL(req.url),action=url.searchParams.get('action')||'',c=liveConfiguration(env);
- const limitsReady=c.checks.production&&c.checks.database&&c.checks.dataKey;
- if(action==='health'&&req.method==='GET'){
-  if(limitsReady){try{const gate=await enforceLimit(req,env,'health',deps);if(!gate.allowed)return limited(gate.retryAfter);}catch{return response({error:'Услугата все още не е активна.'},503);}}
-  return response({ready:c.ready});
- }
+ if(action==='health'&&req.method==='GET')return response({ready:c.ready});
  if(!c.checks.production||!c.checks.database||!c.checks.dataKey)return response({error:'Услугата все още не е активна.'},503);
  if(req.method==='POST'&&!validOrigin(req))return response({error:'Недопустим произход.'},403);
- const admin=['admin','deliver','notify','withdraw-notify'].includes(action);
+ if(action==='checkout'&&req.method==='POST'&&!c.ready)return response({error:'Онлайн плащанията още не са активни.'},503);
+ const admin=['admin','admin-reveal','deliver','notify','withdraw-notify'].includes(action);
  try{
   if(admin){
    if(!authorized(req,env)){
@@ -64,26 +77,30 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    const gate=await enforceLimit(req,env,action,deps);
    if(!gate.allowed)return limited(gate.retryAfter);
   }
-  if(admin&&!authorized(req,env))return response({error:'Невалиден достъп.'},401);
   if(action==='checkout'&&req.method==='POST'){
-   if(!c.ready)return response({error:'Онлайн плащанията още не са активни.'},503);
    if(!req.headers.get('content-type')?.includes('application/json'))return response({error:'Невалидна заявка.'},400);
    const raw=await req.text();if(Buffer.byteLength(raw)>4096)return response({error:'Невалидна заявка.'},400);
    let parsed;try{parsed=JSON.parse(raw)}catch{return response({error:'Проверете данните и отметките.'},400)}
    const b=validateOrder(parsed);if(!b)return response({error:'Проверете данните и отметките.'},400);
    const requestId=typeof parsed?.requestId==='string'?parsed.requestId.toLowerCase():'';
-   if(!UUID.test(requestId))return response({error:'Невалидна заявка.'},400);
+   if(requestId&&!UUID.test(requestId))return response({error:'Невалидна заявка.'},400);
    const sql=await deps.liveDb(env),amount=CATALOG[b.service].amount;
-   const existing=(await sql`SELECT * FROM espravki_live_orders WHERE request_id=${requestId}`)[0];
-   if(existing){
-    const details=decryptDetails(existing.id,existing.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);
-    if(!sameCheckout(existing,details,b))return response({error:'Заявката вече е изпратена с други данни.'},409);
-    return response({url:await checkoutUrl(sql,existing,details,env,deps)});
+   if(requestId){
+    let existing;
+    try{existing=(await sql`SELECT * FROM espravki_live_orders WHERE request_id=${requestId}`)[0]}
+    catch(err){if(missingSchema(err))return response({error:'Услугата все още не е активна.'},503);throw err}
+    if(existing){
+     const details=decryptDetails(existing.id,existing.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);
+     if(!sameCheckout(existing,details,b))return response({error:'Заявката вече е изпратена с други данни.'},409);
+     return response({url:await checkoutUrl(sql,existing,details,env,deps)});
+    }
    }
    const id=randomUUID(),encrypted=encryptDetails(id,b,env.ESPRAVKI_LIVE_DATA_KEY);
    try{
-    await sql`INSERT INTO espravki_live_orders(id,service,amount,encrypted_details,consent_version,request_id) VALUES (${id},${b.service},${amount},${encrypted},'live-v1',${requestId})`;
+    if(requestId)await sql`INSERT INTO espravki_live_orders(id,service,amount,encrypted_details,consent_version,request_id) VALUES (${id},${b.service},${amount},${encrypted},'live-v1',${requestId})`;
+    else await sql`INSERT INTO espravki_live_orders(id,service,amount,encrypted_details,consent_version) VALUES (${id},${b.service},${amount},${encrypted},'live-v1')`;
    }catch(err){
+    if(missingSchema(err))return response({error:'Услугата все още не е активна.'},503);
     if(!(err&&(err.code==='23505'||/duplicate key|unique/i.test(String(err.message||'')))))throw err;
     const raced=(await sql`SELECT * FROM espravki_live_orders WHERE request_id=${requestId}`)[0];
     if(!raced)throw err;
@@ -100,9 +117,16 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    const sql=await deps.liveDb(env),o=(await sql`SELECT status FROM espravki_live_orders WHERE session_id=${sid}`)[0];
    return o?response({orderStatus:o.status}):response({error:'Няма заявка.'},404);
   }
-  if(action==='admin'&&req.method==='GET'){
+  if(action==='admin'&&(req.method==='GET'||req.method==='POST')){
+   let q='';try{q=await readAdminQuery(req)}catch{return response({error:'Невалидна заявка.'},400)}
    const sql=await deps.liveDb(env);const rows=await sql`SELECT * FROM espravki_live_orders WHERE status='paid' ORDER BY created_at DESC LIMIT 100`;
-   return response({orders:rows.map(o=>{const d=decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);return {id:o.id,service:o.service,status:o.status,amount:o.amount,region:d.region,subject_type:d.subjectType,subject_sample:d.subject,customer_email:d.email,created_at:o.created_at,paid_at:o.paid_at,admin_notified_at:o.admin_notified_at,customer_notified_at:o.customer_notified_at,pdf_sent_at:o.pdf_sent_at,withdrawal_requested_at:o.withdrawal_requested_at,withdrawal_client_notified_at:o.withdrawal_customer_notified_at,withdrawal_admin_notified_at:o.withdrawal_admin_notified_at}})});
+   return response({orders:rows.flatMap(o=>{const d=decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);return matchesSearch(o,d,q)?[orderView(o,d,false)]:[]})});
+  }
+  if(action==='admin-reveal'&&req.method==='POST'){
+   const id=url.searchParams.get('id');if(!UUID.test(id||''))return response({error:'Невалиден номер.'},400);
+   const sql=await deps.liveDb(env),o=(await sql`SELECT * FROM espravki_live_orders WHERE id=${id} AND status='paid'`)[0];
+   if(!o)return response({error:'Няма платена заявка.'},404);
+   return response({order:orderView(o,decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY),true)});
   }
   if(['notify','deliver','withdraw-notify'].includes(action)&&req.method==='POST'){
    const id=url.searchParams.get('id');if(!UUID.test(id||''))return response({error:'Невалиден номер.'},400);
@@ -139,6 +163,6 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    try{await notifyWithdrawal(sql,o,env);return response({ok:true,notified:true})}catch{return response({ok:true,notified:false})}
   }
   return response({error:'Невалидна операция.'},404);
- }catch{return response({error:'Възникна грешка. Опитайте отново или се свържете с нас.'},503)}
+ }catch(err){if(missingSchema(err))return response({error:'Услугата все още не е активна.'},503);return response({error:'Възникна грешка. Опитайте отново или се свържете с нас.'},503)}
 }
 export default {async fetch(req){return handler(req)}};

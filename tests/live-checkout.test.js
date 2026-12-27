@@ -9,8 +9,9 @@ function sql(strings,...values){
  const text=strings.join('?');
  if(text.includes('SELECT * FROM espravki_live_orders WHERE request_id'))return rows.filter(r=>r.request_id===values[0]);
  if(text.includes('INSERT INTO espravki_live_orders')){
-  if(rows.some(r=>r.request_id===values[4])){const err=Error('duplicate key');err.code='23505';throw err}
-  rows.push({id:values[0],service:values[1],amount:values[2],encrypted_details:values[3],request_id:values[4],session_id:null,status:'pending'});
+  const requestId=text.includes('request_id')?values[4]:null;
+  if(requestId&&rows.some(r=>r.request_id===requestId)){const err=Error('duplicate key');err.code='23505';throw err}
+  rows.push({id:values[0],service:values[1],amount:values[2],encrypted_details:values[3],request_id:requestId,session_id:null,status:'pending'});
   return [];
  }
  if(text.includes('UPDATE espravki_live_orders SET session_id')){
@@ -25,7 +26,9 @@ const deps={...allow,liveDb:async()=>sql,createLiveSession:async()=>{created++;r
 const post=body=>handler(new Request('https://www.espravki.bg/api/live-order?action=checkout',{method:'POST',headers:{origin:'https://www.espravki.bg','Content-Type':'application/json'},body:JSON.stringify(body)}),env,deps);
 
 const missing=await post({...order,requestId:undefined});
-assert.equal(missing.status,400);
+assert.equal(missing.status,200);
+assert.equal(rows.length,1);
+rows.length=0;created=0;
 const first=await post(order);
 assert.equal(first.status,200);
 assert.equal((await first.json()).url.startsWith('https://checkout.stripe.com/'),true);
