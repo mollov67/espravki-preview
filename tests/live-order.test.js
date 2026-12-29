@@ -11,7 +11,7 @@ const r=await handler(req,{}, {liveDb:()=>{called=true}});
 assert.equal(r.status,503);assert.equal(called,false);
 const admin=await handler(new Request('https://espravki.bg/api/live-order?action=health'),{});
 assert.deepEqual(await admin.json(),{ready:false});
-const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_DATABASE_URL:'postgresql://live:live@ep-live.region.neon.tech/live?sslmode=require',DATABASE_URL:'postgresql://test:test@ep-test.region.neon.tech/test?sslmode=require',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_TOKEN:'a'.repeat(48)};
+const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_DATABASE_URL:'postgresql://live:live@ep-live.region.neon.tech/live?sslmode=require',DATABASE_URL:'postgresql://test:test@ep-test.region.neon.tech/test?sslmode=require',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_TOKEN_V2:'a'.repeat(48)};
 const allow={checkRateLimit:async()=>({allowed:true,retryAfter:60})};
 const badJson=await handler(new Request('https://www.espravki.bg/api/live-order?action=withdraw-link',{method:'POST',headers:{origin:'https://www.espravki.bg','Content-Type':'application/json'},body:'{not-json'}),env,{...allow,liveDb:async()=>{throw Error('db should not run')}});
 assert.equal(badJson.status,400);assert.equal((await badJson.json()).error,'Невалидни данни.');
@@ -21,7 +21,7 @@ const badId=await handler(new Request('https://www.espravki.bg/api/live-order?ac
 assert.equal(badId.status,400);
 const unauth=await handler(new Request('https://www.espravki.bg/api/live-order?action=admin'),env,{...allow,liveDb:async()=>{throw Error('db should not run')}});
 assert.equal(unauth.status,401);
-const longToken=await handler(new Request('https://www.espravki.bg/api/live-order?action=admin',{headers:{authorization:'Bearer '+'a'.repeat(200)}}),{...env,ESPRAVKI_LIVE_ADMIN_TOKEN:'a'.repeat(200)},{...allow,liveDb:async()=>{throw Error('db should not run')}});
+const longToken=await handler(new Request('https://www.espravki.bg/api/live-order?action=admin',{headers:{authorization:'Bearer '+'a'.repeat(200)}}),{...env,ESPRAVKI_LIVE_ADMIN_TOKEN_V2:'a'.repeat(200)},{...allow,liveDb:async()=>{throw Error('db should not run')}});
 assert.equal(longToken.status,401);
 const blocked=await handler(new Request('https://www.espravki.bg/api/live-order?action=admin'),env,{checkRateLimit:async()=>({allowed:false,retryAfter:90}),liveDb:async()=>{throw Error('db should not run')}});
 assert.equal(blocked.status,429);assert.equal(blocked.headers.get('Retry-After'),'90');
