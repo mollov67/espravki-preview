@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {handler} from '../api/live-order.js';
 
-const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_ENABLED:'true',STRIPE_LIVE_KEY:'rk_live_FakeFixture',STRIPE_LIVE_WEBHOOK_SECRET:'whsec_FakeFixture',ESPRAVKI_LIVE_DATABASE_URL:'postgresql://live:live@ep-live.region.neon.tech/live?sslmode=require',DATABASE_URL:'postgresql://test:test@ep-test.region.neon.tech/test?sslmode=require',ESPRAVKI_LIVE_RESEND_API_KEY:'fake-resend',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_READY:'true',ESPRAVKI_LIVE_ADMIN_TOKEN:'a'.repeat(48),ESPRAVKI_LIVE_ADMIN_TOTP_READY:'true',ESPRAVKI_LIVE_ADMIN_TOTP_SECRET:'JBSWY3DPEHPK3PXP',ESPRAVKI_LIVE_PRIVACY_READY:'true',ESPRAVKI_LIVE_ACCOUNTING_READY:'true'};
+const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_ENABLED:'true',STRIPE_LIVE_KEY:'rk_live_FakeFixture',STRIPE_LIVE_WEBHOOK_SECRET:'whsec_FakeFixture',ESPRAVKI_LIVE_DATABASE_URL:'postgresql://live:live@ep-live.region.neon.tech/live?sslmode=require',DATABASE_URL:'postgresql://test:test@ep-test.region.neon.tech/test?sslmode=require',ESPRAVKI_LIVE_RESEND_API_KEY:'fake-resend',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_READY:'true',ESPRAVKI_LIVE_ADMIN_TOKEN_V2:'a'.repeat(48),ESPRAVKI_LIVE_ADMIN_TOTP_READY:'true',ESPRAVKI_LIVE_ADMIN_TOTP_SECRET:'JBSWY3DPEHPK3PXP',ESPRAVKI_LIVE_PRIVACY_READY:'true',ESPRAVKI_LIVE_ACCOUNTING_READY:'true'};
 const order={service:'regional',region:'Ямбол',email:'fake@example.invalid',start:true,ack:true,terms:true,authority:true,subjectType:'person',subject:'0000000000',requestId:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'};
 const allow={checkRateLimit:async()=>({allowed:true,retryAfter:60})};
 const rows=[];

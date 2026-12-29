@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {handler} from '../api/live-order.js';
 import {encryptDetails} from '../lib/live-storage.js';
-import {hashAdminSecret} from '../lib/live-admin.js';
+import {hashAdminSecret,staticAdminAuthorized} from '../lib/live-admin.js';
 import {totpCode} from '../lib/live-totp.js';
 
 const totpSecret='JBSWY3DPEHPK3PXP';
-const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_DATABASE_URL:'postgresql://live:live@ep-live.region.neon.tech/live?sslmode=require',DATABASE_URL:'postgresql://test:test@ep-test.region.neon.tech/test?sslmode=require',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_TOKEN:'a'.repeat(48),ESPRAVKI_LIVE_ADMIN_TOTP_READY:'true',ESPRAVKI_LIVE_ADMIN_TOTP_SECRET:totpSecret};
+const env={VERCEL_ENV:'production',ESPRAVKI_LIVE_DATABASE_URL:'postgresql://live:live@ep-live.region.neon.tech/live?sslmode=require',DATABASE_URL:'postgresql://test:test@ep-test.region.neon.tech/test?sslmode=require',ESPRAVKI_LIVE_DATA_KEY:'a'.repeat(64),ESPRAVKI_LIVE_ADMIN_TOKEN_V2:'a'.repeat(48),ESPRAVKI_LIVE_ADMIN_TOTP_READY:'true',ESPRAVKI_LIVE_ADMIN_TOTP_SECRET:totpSecret};
 const id='11111111-1111-4111-8111-111111111111';
 const older='22222222-2222-4222-8222-222222222222';
 const details={email:'fake.one@example.invalid',subject:'0000000000',subjectType:'person',region:'Ямбол'};
@@ -51,7 +51,13 @@ async function sql(strings,...values){
  throw Error('unexpected query: '+text+' '+JSON.stringify(values));
 }
 const deps={checkRateLimit:async()=>({allowed:true,retryAfter:60}),liveDb:async()=>sql};
-const staticAuth={authorization:'Bearer '+env.ESPRAVKI_LIVE_ADMIN_TOKEN,origin:'https://www.espravki.bg','Content-Type':'application/json'};
+const staticAuth={authorization:'Bearer '+env.ESPRAVKI_LIVE_ADMIN_TOKEN_V2,origin:'https://www.espravki.bg','Content-Type':'application/json'};
+
+// The old credential is never a fallback after rotation.
+const oldEnv={...env,ESPRAVKI_LIVE_ADMIN_TOKEN:'b'.repeat(48)};
+const oldReq=new Request('https://www.espravki.bg/api/live-order?action=admin-login',{headers:{authorization:'Bearer '+'b'.repeat(48)}});
+assert.equal(staticAdminAuthorized(oldReq,oldEnv),false);
+assert.equal(staticAdminAuthorized(new Request('https://www.espravki.bg/api/live-order?action=admin-login',{headers:staticAuth}),{...oldEnv,ESPRAVKI_LIVE_ADMIN_TOKEN_V2:''}),false);
 
 const deniedStatic=await handler(new Request('https://www.espravki.bg/api/live-order?action=admin',{method:'POST',headers:staticAuth,body:JSON.stringify({q:''})}),env,deps);
 assert.equal(deniedStatic.status,401);
