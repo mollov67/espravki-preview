@@ -10,7 +10,7 @@ for(const [k,v] of [['VERCEL_ENV','preview'],['ESPRAVKI_LIVE_ENABLED','false'],[
  const bad={...env,[k]:v};assert.equal(liveConfiguration(bad).ready,false);await assert.rejects(createLiveSession(order,bad,factory));
 }
 assert.equal(calls,0);
-const p=sessionParams({...order,amount:1});assert.equal(p.line_items[0].price_data.unit_amount,500);assert.equal(p.success_url.startsWith('https://www.espravki.bg/'),true);assert.equal(p.cancel_url.startsWith('https://www.espravki.bg/'),true);assert.deepEqual(Object.keys(p.metadata).sort(),['order_id','purpose']);assert.throws(()=>sessionParams({...order,ack:false}));
+const p=sessionParams({...order,amount:1});assert.equal(p.line_items[0].price_data.unit_amount,500);assert.deepEqual(p.payment_method_types,['card']);assert.equal(p.success_url.startsWith('https://www.espravki.bg/'),true);assert.equal(p.cancel_url.startsWith('https://www.espravki.bg/'),true);assert.deepEqual(Object.keys(p.metadata).sort(),['order_id','purpose']);assert.throws(()=>sessionParams({...order,ack:false}));
 assert.equal((await createLiveSession(order,env,factory)).id,session.id);assert.equal(calls,1);
 await assert.rejects(createLiveSession(order,env,()=>({checkout:{sessions:{create:async()=>({...session,livemode:false})}}})));
 const event={id:'evt_fixture',livemode:true,type:'checkout.session.completed',data:{object:{livemode:true,id:session.id,metadata:p.metadata,currency:'eur',amount_total:500,payment_status:'paid'}}};
