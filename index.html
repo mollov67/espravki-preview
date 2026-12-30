@@ -288,6 +288,23 @@ header{background:#fff;border-bottom:1px solid #d5e7f2}
 .howto p.guide-result{font-size:14px;color:#163f63;font-weight:600;margin-bottom:8px}.howto a{display:inline-flex;align-items:center;min-height:44px;margin:0 16px 6px;font-size:14px;color:#075991;text-underline-offset:3px;font-weight:700}
 .howto p{margin:0 16px;font-size:13px;color:#37536c;line-height:1.45}
 @media(max-width:560px){.howto summary{font-size:15px;padding:10px}.howto ol{margin:0 10px 4px}.howto p,.howto a{margin:0 10px 5px}}
+.walk{padding:0 14px 14px;text-align:center;user-select:text}.walk h3{margin:4px 0 12px;font-size:19px;line-height:1.2}.walk h3:focus{outline:none}.progress{font-size:13px;color:#245a82}.walk .scene{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:8px;min-height:180px;padding:12px;background:white;border-radius:12px;border:1px solid #d6e5f1}
+.scene img{display:block;width:100%;height:125px;object-fit:contain;border-radius:7px}.scene[data-art="pdf"] img{object-fit:cover;object-position:top;max-width:330px}
+.scene .hit{position:relative;max-width:80%;background:#0768af;color:white;font-size:14px;line-height:1.3;box-shadow:0 0 0 3px #ffd065}
+.hit:before{content:'➜';position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-53%);font-size:28px;color:#c54414}
+.scene .choice{width:80%;background:#e8f4ff;color:#113e65}.choice small{display:block;margin-top:3px;font-size:13px;font-weight:400}
+.scene .mockline{display:block;background:#eef4fa;padding:7px 10px;border-radius:6px;max-width:100%;font-size:13px}
+.scene[data-art=flat] .hit{background:#007c60}
+.walk .scene:has(.spot){width:min(100%,360px);margin:auto;min-height:0;padding:0;border:0}
+.walk .scene img[src$="building.webp"]{height:auto;max-width:195px}
+.walk .scene[data-art$="building.webp"]{max-width:195px}
+.walk .scene img[src$="floor.webp"]{height:auto}
+.scene .hit.spot{position:absolute;background:transparent;border:3px solid #ffcc32;box-shadow:0 0 0 2px #ad310e;min-height:0;padding:0;left:34%;top:19%;width:30%;height:26%}
+.scene[data-art$="floor.webp"] .spot{top:37%;left:10%;width:80%;height:15%}
+.scene .spot:before{color:#ffda50;text-shadow:1px 1px 3px #371200}
+.walk p{margin:12px auto;text-align:left;max-width:480px;font-size:14px}
+.walknav{display:flex;justify-content:space-between;gap:6px}.walknav button{font-size:14px}.walknav .back{background:#fff;color:#155683}.forward{margin-left:auto;background:#114e83;color:white}
+@media(max-width:560px){.walk{padding:0 8px 10px}.walk h3{font-size:17px}.walknav button{padding:7px;font-size:13px}.scene .hit{font-size:13px}.walk .scene{padding:8px}}
 </style>
 </head>
 <body>
@@ -371,18 +388,53 @@ function sizeStage(){
  const heights=cardNodes.map(card=>Math.ceil(card.querySelector('.card-details').scrollHeight+2));
  if(heights.length)carousel.style.setProperty('--stage-height',Math.max(322,heights[active],...heights.map((h,i)=>i===active?h:Math.ceil(h*.78)+42))+8+'px');
 }
-const stepsByService={
- regional:['Изберете областта, в която да се проверят вписванията. Подгответе трите имена и ЕГН на лицето или наименованието и ЕИК на фирмата.','В PDF файла ще видите намерените вписвания за избраната област, включително данни за актовете, страните и имотите.'],
- national:['Подгответе трите имена и ЕГН на лицето или наименованието и ЕИК на фирмата. Проверката обхваща всички служби по вписванията.','В PDF файла ще видите намерените актове, страни и имоти, подредени по служби по вписванията.'],
- property:['Отворете картата на КАИС от бутона по-горе. Изберете имота и копирайте идентификатора му. За апартамент отворете сградата, изберете етаж и намерете апартамента в списъка „СОС“. Копирайте целия номер на апартамента.','В PDF файла ще видите данните за имота и намерените вписвания, отбелязвания и заличавания за него.']
-};
 function serviceGuide(x,i){
- const d=el('details','howto'),summary=el('summary','','Как да заявя?'),steps=el('ol');
- const [prepare,result]=stepsByService[x.id];
- for(const text of [prepare,'Натиснете „Заяви услуга“. Ако още нямате код за одобрение, изберете „Свържете се с нас“ за предварителна проверка.','След одобрение въведете кода и имейла си, потвърдете условията и платете. Ще получите справката по имейл.'])steps.append(el('li','',text));
- const link=el('a','','Виж примерна справка (PDF) ↗');link.href='/samples/'+(i+1)+'.pdf';link.target='_blank';link.rel='noopener noreferrer';
- d.append(summary,steps,el('p','guide-result',result),el('p','','Не изпращайте ЕГН или документи по обикновен имейл.'),link);
- d.addEventListener('toggle',()=>requestAnimationFrame(sizeStage));
+ const d=el('details','howto'),summary=el('summary','','Как да заявя?'),box=el('div','walk'),counter=el('small','progress'),title=el('h3'),scene=el('div','scene'),hint=el('p'),nav=el('div','walknav');
+ const btn=(label,cls)=>{const b=el('button',cls,label);b.type='button';return b};
+ const back=btn('← Назад','back'),next=btn('Напред →','forward');
+ const property=x.id==='property';
+ const frames=property?[
+ ['Отворете картата на КАИС','Намери идентификатор на имот на картата ↗','За земя изберете парцела и запишете номера му. Следва пример за апартамент.','/assets/registry-hero.webp'],
+ ['Изберете сградата','Сграда','Натиснете върху очертанието на сградата.','/samples/guide/building.webp'],
+ ['Изберете етажа','Етаж 1','В информацията за сградата изберете етажа на апартамента.','/samples/guide/floor.webp'],
+ ['Намерете апартамента','СОС 00000.000.000.0.3','Проверете адреса и запишете целия идентификатор на самостоятелния обект. Номерът тук е примерен.','flat']
+ ]:[
+ [x.subtitle,'Заяви услуга',i===0?'Подгответе името на областта, за която искате проверка.':'Проверката е за цялата страна. Не избирате отделна област.',i===0?'/assets/bg-regional.webp':'/assets/bg-national.webp'],
+ ['За кого е справката?','Лице или фирма','Подгответе само данните за избрания вид проверка.','person']
+ ];
+ if(property)frames.push(['Върнете се в eSpravki.bg','Заяви услуга','Подгответе идентификатора на имота.','/assets/property-types.webp']);
+ frames.push(['Поискайте одобрение','Свържете се с нас','Ако нямате код, поискайте указания за проверката. Не изпращайте ЕГН или документи по обикновен имейл.','contact'],
+ ['Попълнете заявката','Код за одобрена справка','Въведете получения код и имейла, на който искате да получите PDF файла.','form'],
+ ['Прегледайте условията','Поръчай и плати · '+money(x.price),'Прочетете условията и потвърдете отметките, ако сте съгласни. В този пример няма плащане.','pay'],
+ ['Получавате PDF по имейл','Виж примерната справка ↗',property?'Вижте актовете и страните по вписванията за имота.':i===0?'Вижте вписванията и имотите в избраната област.':'Вижте резултатите по служби по вписванията.','pdf']);
+ let step=0;
+ function draw(){
+  const [name,label,note,art]=frames[step],last=step===frames.length-1;
+  counter.textContent='Демонстрация · '+(step+1)+' от '+frames.length;
+  title.textContent=name;hint.textContent=note;scene.replaceChildren();scene.dataset.art=art;
+  const target=btn(label,'hit');target.setAttribute('aria-label',label+(last?'':' — следваща стъпка'));
+  const line=t=>scene.append(el('span','mockline',t));
+  if(art.startsWith('/')){
+   const img=el('img');img.src=art;img.alt=name;img.loading='lazy';scene.append(img);
+   if(art.endsWith('building.webp')||art.endsWith('floor.webp')){target.className+=' spot';target.textContent='';target.setAttribute('aria-label',label+' — следваща стъпка')}
+  }else if(art==='flat'){line('Етаж 1  ·  Списък със самостоятелни обекти');line('Апартамент 1   ·   Апартамент 2');line('Апартамент 3')}
+  else if(art==='person'){
+   for(const [name,info] of [['Физическо лице','Три имена и ЕГН'],['Фирма','Наименование и ЕИК']]){
+    const pick=btn(name,'hit choice');pick.append(el('small','',info));pick.onclick=()=>move(1);scene.append(pick)
+   }
+  }else if(art==='contact'){line('✉   Предварителна проверка')}
+  else if(art==='pay'){line('☑   Основание за заявката');line('☑   Условия и съгласия')}
+  else if(art==='pdf'){const img=el('img');img.alt='Извадка от образеца';img.src='/samples/'+(i+1)+'.png';img.loading='lazy';scene.append(img)}
+  if(art!=='person'){scene.append(target);target.onclick=()=>{if(last)example(i);else move(1)}}
+  if(art==='form'){line('••••••••••••••••');line('Имейл за готовия PDF');line('primer@example.com')}
+  back.hidden=step===0;next.textContent=last?'Готово ✓':'Напред →';requestAnimationFrame(sizeStage);
+ }
+ function move(delta){if(step+delta>=frames.length){d.open=false;summary.focus();return}step=Math.max(0,step+delta);draw();title.focus({preventScroll:true})}
+ title.tabIndex=-1;counter.setAttribute('aria-live','polite');back.onclick=()=>move(-1);next.onclick=()=>move(1);
+ nav.append(back,next);box.append(counter,title,scene,hint,nav);d.append(summary,box);
+ d.addEventListener('keydown',e=>{if(d.open&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();move(e.key==='ArrowLeft'?-1:1)}});
+ d.addEventListener('pointerdown',e=>e.stopPropagation());
+ d.addEventListener('toggle',()=>{if(d.open){step=0;draw()}requestAnimationFrame(sizeStage)});
  return d;
 }
 catalog.forEach((x,i)=>{
