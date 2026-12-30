@@ -158,7 +158,7 @@ function example(i){
  content.replaceChildren();
  const title=el('h2','','Примерна справка');title.id='modal-title';
  const img=el('img','preview');img.alt=samples[i].alt;img.src=samples[i].src;img.width=samples[i].w;img.height=samples[i].h;img.decoding='async';img.loading='lazy';
- const full=el('a','','Отвори образеца в пълен размер');full.href=samples[i].src;full.target='_blank';full.rel='noopener';
+ const full=el('a','','Отвори PDF образеца');full.href='/samples/'+(i+1)+'.pdf';full.target='_blank';full.rel='noopener';
  content.append(title,img,el('p','','Демонстрационен образец с измислени данни.'),full);
  openModal();
 }
