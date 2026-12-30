@@ -1,3 +1,5 @@
+import Stripe from 'stripe';
+import {consumeSandboxPayment,consumeSandboxRefund,createSandboxClient} from '../lib/test-stripe-events.js';
 import {PGlite} from '@electric-sql/pglite';
 import {readFile,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -10,7 +12,7 @@ import {sofiaTime} from '../lib/n18.js';
 import {handler as cron} from '../api/retention-cron.js';
 const db=new PGlite(), sql=async(q,...v)=>(await db.query(q.reduce((a,x,i)=>a+(i?'$'+i:'')+x,''),v)).rows;
 await db.exec("CREATE TABLE espravki_live_orders(id uuid PRIMARY KEY,status text DEFAULT 'pending',amount int,service text,session_id text UNIQUE,consent_version text,encrypted_details text NOT NULL,pdf_digest text,created_at timestamptz DEFAULT now(),pdf_sent_at timestamptz,withdrawal_requested_at timestamptz);");
-for(const file of ['20261230_live_approvals','20261230_n18_retention','20261230_secure_delivery'])await db.exec(await readFile('db/'+file+'.sql','utf8'));
+for(const file of ['20261230_live_approvals','20261230_n18_retention','20261230_secure_delivery','20261230_test_payment_events'])await db.exec(await readFile('db/'+file+'.sql','utf8'));
 await db.exec('INSERT INTO espravki_n18_counter VALUES(true,0)');
 const key='a'.repeat(64), crypt={encrypt:encryptDetails,decrypt:decryptDetails,secret:key}, email='fixture@example.invalid';
 const merchant={eik:'000000000',shopNumber:'RF0000000',pspId:'TEST PSP',taxGroup:'TEST',name:'Тестово дружество',address:'гр. Елхово',contact:'example.invalid',vatMode:'not-registered'};
@@ -21,12 +23,23 @@ assert.equal(await redeemApproval(sql,{...form,email:'other@example.invalid'},cr
 const redeemed=await Promise.all([redeemApproval(sql,form,crypt),redeemApproval(sql,form,crypt)]);
 assert.equal(redeemed.filter(Boolean).length,1);
 const id=approval.id;
-await sql`UPDATE espravki_live_orders SET status='paid',session_id='cs_test_Fixture',created_at=now()-interval '1 minute' WHERE id=${id}`;
+await sql`UPDATE espravki_live_orders SET session_id='cs_test_Fixture',created_at=now()-interval '1 minute' WHERE id=${id}`;
 const [order]=await sql`SELECT * FROM espravki_live_orders WHERE id=${id}`;
 const provider={session:{id:'cs_test_Fixture',livemode:false,payment_intent:'pi_Fixture',payment_status:'paid',metadata:{order_id:id,purpose:'espravki_test_n18'},amount_total:500,currency:'eur'},intent:{id:'pi_Fixture',livemode:false,latest_charge:'ch_Fixture',status:'succeeded',amount_received:500,currency:'eur'},charge:{id:'ch_Fixture',livemode:false,payment_intent:'pi_Fixture',status:'succeeded',paid:true,captured:true,amount:500,amount_captured:500,currency:'eur',payment_method_details:{type:'card'},created:Math.floor(Date.now()/1000)}};
 await assert.rejects(issueTestReceipt(sql,order,{...provider,charge:{...provider.charge,livemode:true}},merchant));
 assert.equal(await publishReport(sql,id,Buffer.from('%PDF- synthetic'),key),null);
-const pdf=await issueTestReceipt(sql,order,provider,merchant);
+const webhooks=Stripe.webhooks, signingSecret='whsec_fixture_not_a_real_secret';
+const client={webhooks,checkout:{sessions:{retrieve:async()=>provider.session}},paymentIntents:{retrieve:async()=>provider.intent},charges:{retrieve:async()=>({...provider.charge,amount_refunded:100})},refunds:{retrieve:async()=>({id:'re_Fixture',livemode:false,charge:'ch_Fixture',payment_intent:'pi_Fixture',currency:'eur',amount:100,status:'succeeded',created:provider.charge.created})}};
+const sign=(type,object,live=false)=>{const raw=JSON.stringify({id:'evt_Fixture',type,livemode:live,data:{object}});return {raw,signature:webhooks.generateTestHeaderString({payload:raw,secret:signingSecret}),secret:signingSecret}};
+const payment={sql,client,merchant,...sign('checkout.session.completed',provider.session)};
+assert.throws(()=>createSandboxClient({VERCEL_ENV:'production'}));
+await assert.rejects(consumeSandboxPayment({...payment,signature:'invalid'}));
+await assert.rejects(consumeSandboxPayment({...payment,...sign('checkout.session.completed',provider.session,true)}));
+assert.equal((await sql`SELECT status FROM espravki_live_orders WHERE id=${id}`)[0].status,'pending');
+const {pdf}=await consumeSandboxPayment(payment);
+assert.deepEqual((await consumeSandboxPayment(payment)).pdf,pdf);
+assert.equal((await sql`SELECT count(*)::int AS n FROM espravki_n18_sales`)[0].n,1);
+
 assert.deepEqual(await issueTestReceipt(sql,order,provider,merchant),pdf);
 const issued=await publishReport(sql,id,pdf,key);
 assert.ok(issued);
@@ -40,7 +53,12 @@ assert.equal(await downloadReport(sql,{id,token:issued.token,email},key),null);
 assert.equal(await publishReport(sql,id,Buffer.from('%PDF- altered'),key),null);
 assert.ok(await publishReport(sql,id,pdf,key));
 const month=sofiaTime(new Date()).date.slice(0,7);
-await sql`INSERT INTO espravki_n18_refunds VALUES ('re_Fixture',${id},100,now())`;
+const refund={sql,client,...sign('refund.updated',{id:'re_Fixture',livemode:false})};
+assert.equal((await consumeSandboxRefund(refund)).inserted,true);
+assert.equal((await consumeSandboxRefund(refund)).inserted,false);
+const badClient={...client,refunds:{retrieve:async()=>({id:'re_TooMuch',livemode:false,charge:'ch_Fixture',payment_intent:'pi_Fixture',currency:'eur',amount:500,status:'succeeded',created:Math.floor(Date.now()/1000)})},charges:{retrieve:async()=>({...provider.charge,amount_refunded:500})}};
+await assert.rejects(consumeSandboxRefund({sql,client:badClient,...sign('refund.updated',{id:'re_TooMuch',livemode:false})}));
+
 const xml=await monthTestAudit(sql,merchant,month,sofiaTime(new Date()).date);
 assert.match(xml,/<r_total>1.00<\/r_total>/);
 await sql`UPDATE espravki_live_orders SET completed_at=now()-interval '31 days' WHERE id=${id}`;
@@ -56,4 +74,4 @@ assert.equal(purged.encrypted_details,'PURGED');assert.equal(purged.report_ciphe
 const [ledger]=await sql`SELECT * FROM espravki_n18_sales WHERE order_id=${id}`;assert.ok(ledger.delivered_at);assert.ok(ledger.test_receipt_pdf);
 assert.equal(await monthTestAudit(sql,merchant,month,sofiaTime(new Date()).date),xml);
 if(process.env.TEST_OUTPUT){await writeFile(process.env.TEST_OUTPUT+'/flow-test.xml',xml);await writeFile(process.env.TEST_OUTPUT+'/flow-test.pdf',pdf)}
-await db.close();console.log('PASS isolated PostgreSQL approval, synthetic charge, receipt, single-use encrypted delivery, refund XML, authorized retention and accounting preservation');
+await db.close();console.log('PASS isolated PostgreSQL approval, signed sandbox fixtures, idempotent verified payment and refund, receipt, single-use encrypted delivery, refund XML, authorized retention and accounting preservation');
