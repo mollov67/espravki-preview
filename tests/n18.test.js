@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {sale,salePdf,auditXml,sofiaTime} from '../lib/n18.js';
+import {purgeCompleted} from '../lib/retention.js';
+const c={eik:'000000000',shopNumber:'RF0000000',pspId:'TEST PSP',taxGroup:'TEST',name:'Тестово дружество',address:'гр. Елхово',contact:'example.invalid',vatMode:'not-registered'};
+const s={number:'0000000001',orderId:'TEST-001',transaction:'ch_Test123',service:'regional',amount:500,orderedAt:'2026-12-29T22:00:00Z',issuedAt:'2026-12-29T22:01:00Z',deliveredAt:'2026-12-30T10:00:00Z'};
+assert.equal(sale(c,s).qr,'RF0000000* *TEST-001*ch_Test123*2026-12-30*00:01:00*5.00');
+assert.equal(sofiaTime('2026-07-01T21:00:00Z').date,'2026-07-02');
+assert.throws(()=>sale(c,{...s,amount:501}));
+assert.throws(()=>sale({...c,shopNumber:'55-30-29330'},s));
+assert.throws(()=>sale(c,{...s,transaction:'cs_live_fake'}));
+await assert.rejects(salePdf(c,s,{test:false}));
+const pdf=await salePdf(c,s);assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+const month={month:'2026-12',createdDate:'2027-01-01',sales:[s],refunds:[{id:'re_Test',orderId:s.orderId,date:'2026-12-31',amount:100,status:'succeeded'}]};
+const xml=auditXml(c,month);assert.match(xml,/<r_total>1.00<\/r_total>/);
+assert.throws(()=>auditXml(c,{...month,sales:[s,s]}));
+assert.throws(()=>auditXml(c,{...month,month:'2026-11'}));
+assert.throws(()=>auditXml(c,month,{test:false}));
+const queries=[];assert.deepEqual(await purgeCompleted(async(q)=>{queries.push(q.join(''));return [{id:'test'}]}),{orders:1,approvals:1});
+assert.match(queries[0],/completed_at <= now\(\)-interval '30 days'/);assert.match(queries[0],/retention_hold=false/);assert.match(queries[1],/redeemed_at IS NULL/);
+if(process.env.TEST_OUTPUT){await fs.writeFile(process.env.TEST_OUTPUT+'/sale-test.pdf',pdf);await fs.writeFile(process.env.TEST_OUTPUT+'/audit-test.xml',xml)}
+console.log('N-18 PDF, QR payload, XML and retention SQL shape tests passed (synthetic data).');

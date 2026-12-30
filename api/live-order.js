@@ -163,7 +163,7 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
   if(action==='admin'&&(req.method==='GET'||req.method==='POST')){
    let query;try{query=await readAdminQuery(req)}catch{return response({error:'Невалидна заявка.'},400)}
    const sql=await deps.liveDb(env);
-   const view=o=>{const d=decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);return matchesSearch(o,d,query.q)&& (query.filter==='all'||orderState(o)===query.filter)&&(query.service==='all'||o.service===query.service)?orderView(o,d,false):null};
+   const view=o=>{if(o.encrypted_details==='PURGED')return query.q&&!o.id.toLowerCase().includes(query.q)||query.filter!=='all'&&orderState(o)!==query.filter||query.service!=='all'&&o.service!==query.service?null:orderView(o,{},false);const d=decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);return matchesSearch(o,d,query.q)&& (query.filter==='all'||orderState(o)===query.filter)&&(query.service==='all'||o.service===query.service)?orderView(o,d,false):null};
    if(query.q||query.filter!=='all'||query.service!=='all'){
     const rows=await sql`SELECT * FROM espravki_live_orders WHERE status='paid' ORDER BY created_at DESC`;
     const matched=rows.flatMap(o=>{const item=view(o);return item?[item]:[]});
@@ -179,22 +179,17 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    const id=url.searchParams.get('id');if(!UUID.test(id||''))return response({error:'Невалиден номер.'},400);
    const sql=await deps.liveDb(env),o=(await sql`SELECT * FROM espravki_live_orders WHERE id=${id} AND status='paid'`)[0];
    if(!o)return response({error:'Няма платена заявка.'},404);
+   if(o.encrypted_details==='PURGED')return response({error:'Работните данни са заличени.'},410);
    return response({order:orderView(o,decryptDetails(o.id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY),true)});
   }
   if(['notify','deliver','withdraw-notify'].includes(action)&&req.method==='POST'){
    const id=url.searchParams.get('id');if(!UUID.test(id||''))return response({error:'Невалиден номер.'},400);
    const sql=await deps.liveDb(env),o=(await sql`SELECT * FROM espravki_live_orders WHERE id=${id} AND status='paid'`)[0];if(!o)return response({error:'Няма платена заявка.'},404);
+   if(o.encrypted_details==='PURGED')return response({error:'Работните данни са заличени.'},410);
    if(action==='notify'){await notifyPaid(sql,id,env);return response({ok:true});}
    if(action==='withdraw-notify'){if(!o.withdrawal_requested_at)return response({error:'Няма отказ.'},404);await notifyWithdrawal(sql,o,env);return response({ok:true});}
-   if(o.withdrawal_requested_at||o.pdf_sent_at)return response({error:'Заявката вече е приключена или отказана.'},409);
-   if(Number(req.headers.get('content-length')||0)>2000000||req.headers.get('content-type')!=='application/pdf')return response({error:'Само PDF до 2 MB.'},400);
-   const bytes=Buffer.from(await req.arrayBuffer());if(bytes.length>2000000||bytes.subarray(0,5).toString()!=='%PDF-')return response({error:'Невалиден PDF.'},400);
-   const digest=createHash('sha256').update(bytes).digest('hex');
-   const locked=await sql`UPDATE espravki_live_orders SET pdf_digest=${digest} WHERE id=${id} AND withdrawal_requested_at IS NULL AND pdf_sent_at IS NULL AND (pdf_digest IS NULL OR pdf_digest=${digest}) RETURNING id`;
-   if(!locked.length)return response({error:'Отказана или вече обработвана заявка.'},409);
-   const d=decryptDetails(id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY);
-   await mail(env,{to:[d.email],subject:'Готова справка eSpravki.bg',text:'Здравейте,\nПрилагаме готовия информационен документ по заявка '+id+'.',attachments:[{filename:'espravki.pdf',content:bytes.toString('base64')}]},'live-pdf-'+id);
-   await sql`UPDATE espravki_live_orders SET pdf_sent_at=COALESCE(pdf_sent_at,now()) WHERE id=${id}`;return response({ok:true});
+   return response({error:'Защитеният канал за получаване още не е активен.'},503);
+
   }
   if(['withdraw-link','withdraw-confirm'].includes(action)&&req.method==='POST'){
    if(!req.headers.get('content-type')?.includes('application/json'))return response({error:'Невалидни данни.'},400);
