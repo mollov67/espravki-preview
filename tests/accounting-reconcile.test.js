@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {reconcileOrder} from '../lib/accounting-reconcile.js';
+const orderId='00000000-0000-4000-8000-000000000001';
+const charge={balanceTransactionId:'txn_Example1',type:'charge',currency:'eur',amount:500,fee:33,net:467};
+const refund={balanceTransactionId:'txn_Example2',type:'refund',currency:'eur',amount:-500,fee:0,net:-500};
+const fixture={orderId,expectedGross:500};
+assert.deepEqual(reconcileOrder({...fixture,entries:[charge]}),{...{orderId,currency:'eur'},gross:500,refunds:0,fee:33,net:467,transactionCount:1});
+assert.equal(reconcileOrder({...fixture,entries:[charge,refund]}).net,-33);
+assert.throws(()=>reconcileOrder({...fixture,entries:[charge,charge]}));
+assert.throws(()=>reconcileOrder({...fixture,entries:[{...charge,net:500}]}));
+assert.throws(()=>reconcileOrder({...fixture,entries:[{...charge,currency:'usd'}]}));
+assert.throws(()=>reconcileOrder({...fixture,entries:[{...charge,amount:900,net:867}]}));
+assert.throws(()=>reconcileOrder({...fixture,entries:[charge,{...refund,amount:-600,net:-600}]}));
+assert.throws(()=>reconcileOrder({...fixture,entries:[refund]}));
+console.log('Internal reconciliation tests passed (synthetic transactions, not actual Stripe fees).');

@@ -103,9 +103,28 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/receive.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "regions": [
     "fra1"
+  ],
+  "crons": [
+    {
+      "path": "/api/retention-cron",
+      "schedule": "0 * * * *"
+    }
   ]
 }

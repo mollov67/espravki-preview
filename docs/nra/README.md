@@ -1,0 +1,2 @@
+Official NRA schema linked from https://nra.web.egov.bg/bg/programni-produkti/specifikaciq-za-podavane-na-danni/e_magazini (listing dated 14.12.2026; archive entries dated 2022). Source archive: https://nra.web.egov.bg/upload/5703/9de666e7c91f76edd6539e3314cdb39382dfddf4/XSD_XML.zip
+Schema converted from Windows-1251 to UTF-8 for source control; semantics unchanged. A passing XSD check does not establish correctness of PSP classification, tax group, legal numbering, refunds, delivery month or actual submission. All exports remain test-only.

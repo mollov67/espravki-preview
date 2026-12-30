@@ -6,10 +6,16 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "node tests/live-order.test.js && node tests/live-payment.test.js && node tests/live-storage.test.js && node tests/live-webhook-claim.test.js && node tests/live-totp.test.js && node tests/live-rate-limit.test.js && node tests/live-checkout.test.js && node tests/live-disabled.test.js && node tests/live-admin.test.js && node tests/site.test.js"
+    "test": "node tests/live-order.test.js && node tests/live-payment.test.js && node tests/live-storage.test.js && node tests/live-webhook-claim.test.js && node tests/live-totp.test.js && node tests/live-rate-limit.test.js && node tests/live-checkout.test.js && node tests/live-disabled.test.js && node tests/live-admin.test.js && node tests/site.test.js && node tests/live-approval.test.js && node tests/accounting-reconcile.test.js && node tests/n18.test.js && node tests/n18-postgres.test.js && node tests/secure-flow.test.js && node tests/sandbox-verification.test.js"
   },
   "dependencies": {
-    "stripe": "23.2.0",
-    "@neondatabase/serverless": "1.0.2"
+    "@neondatabase/serverless": "1.0.2",
+    "dejavu-fonts-ttf": "2.37.3",
+    "pdfkit": "0.17.2",
+    "qrcode": "1.5.4",
+    "stripe": "23.2.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

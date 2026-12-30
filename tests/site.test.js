@@ -11,7 +11,8 @@ const robots=readFileSync(new URL('../robots.txt',import.meta.url),'utf8');
 const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
 const vercel=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
 const visible=html=>html.replace(/<style[\s\S]*?<\/style>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-const legalTextHash='b1da6bed8e4a05fee38580f5c88c9ea6635610e9343ca5dd42c866df6602d166';
+// Snapshot of the 30.12.2026 launch-review draft only; not production approval.
+const legalTextHash='e9f23bd4eefc13493214d6db3bbf9198c8d67b99a34fa2ff0ea6f6301bb18a53';
 
 assert.equal(Object.keys(CATALOG).sort().join(','),'national,property,regional');
 assert.equal(CATALOG.regional.amount,500);
@@ -46,6 +47,9 @@ assert.match(legal,/noindex, nofollow/);
 assert.equal(createHash('sha256').update(visible(legal)).digest('hex'),legalTextHash);
 assert.equal(legal.includes('90 календарни'),false);
 assert.match(legal,/Проект за преглед/);
+assert.match(legal,/до 30 дни след приключване на заявката/);
+assert.match(legal,/доказано представителство или друго конкретно законосъобразно основание/);
+assert.match(legal,/Не се приема реална поръчка преди приключването на тази проверка/);
 assert.match(legal,/5,00 €/);
 assert.match(legal,/9,00 €/);
 assert.match(legal,/20,00 €/);
@@ -66,7 +70,10 @@ assert.match(admin,/id="totp"/);
 assert.match(admin,/id="prevTop"/);
 assert.match(admin,/Страница /);
 assert.doesNotMatch(admin,/Инструкции/);
-assert.match(index,/requestId/);
+assert.match(index,/approvalCode/);
+assert.match(index,/expectedService:x.id/);
+assert.doesNotMatch(index,/subject:f.get/);
+assert.match(admin,/admin-issue-approval/);
 assert.match(index,/Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни\./);
 assert.match(withdraw,/focus-visible/);
 assert.doesNotMatch(robots,/Disallow:\s*\/admin\.html/);
@@ -82,4 +89,4 @@ assert.ok(vercel.headers.some(h=>h.source==='/samples/(.*)'));
 assert.ok(vercel.headers.some(h=>h.source==='/favicon.svg'));
 assert.equal(vercel.headers.find(h=>h.source==='/admin.html').headers.find(h=>h.key==='X-Robots-Tag').value,'noindex, nofollow');
 
-console.log('PASS: catalog, prices, legal draft unchanged, accessibility markers, security headers');
+console.log('PASS: catalog, prices, review draft snapshot, accessibility markers, security headers');
