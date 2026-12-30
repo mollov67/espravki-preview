@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {handler} from '../api/sandbox-verification.js';
+const req=new Request('https://example.invalid/api/sandbox-verification'),env={VERCEL_ENV:'preview',STRIPE_TEST_KEY:['rk','test','Fixture'].join('_')};
+const fixture={id:'cs_test_Fixture',livemode:false,mode:'payment',currency:'eur',amount_total:500,payment_status:'paid',payment_intent:'pi_Fixture'};
+const pi={id:'pi_Fixture',livemode:false,status:'succeeded',amount_received:500,currency:'eur',latest_charge:'ch_Fixture'};
+const ch={id:'ch_Fixture',livemode:false,payment_intent:pi.id,paid:true,captured:true,status:'succeeded',currency:'eur',amount:500,amount_captured:500,payment_method_details:{type:'card'}};
+let calls=0;
+const client=(s=fixture,i=pi,c=ch)=>({checkout:{sessions:{list:async()=>{calls++;return {data:[s]}}}},paymentIntents:{retrieve:async()=>i},charges:{retrieve:async()=>c}});
+assert.equal((await handler(req,{...env,VERCEL_ENV:'production'},()=>client())).status,503);
+assert.equal((await handler(req,{...env,STRIPE_TEST_KEY:['rk','live','Fixture'].join('_')},()=>client())).status,503);
+assert.equal(calls,0);
+const r=await handler(req,env,()=>client());assert.equal(r.status,200);assert.deepEqual(await r.json(),{sandboxReachable:true,testPaymentVerified:true,amountEUR:'5.00',currency:'EUR',checkout:true,paymentIntent:true,charge:true,readOnly:true});
+assert.equal((await (await handler(req,env,()=>client(fixture,pi,{...ch,livemode:true}))).json()).testPaymentVerified,false);
+assert.equal((await (await handler(req,env,()=>client({...fixture,livemode:true}))).json()).testPaymentVerified,false);
+console.log('PASS preview-only sandbox read verification refuses live and mismatched payments');
