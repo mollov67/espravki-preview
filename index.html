@@ -344,6 +344,7 @@ body[data-look=pop] .card[data-position=active]{border:2px solid #40235f;box-sha
 body[data-look=pop] .carousel-arrow{background:#ffda69;border:2px solid #40235f;box-shadow:3px 4px #40235f}
 body[data-look=pop] .price{background:#ffe9a7;color:#412269;transform:rotate(3deg)}
 @media(max-width:560px){body[data-look] .brand{gap:9px;font-size:20px}.brand .mark{zoom:.8}.links{gap:8px}.links a{font-size:12px}}
+.id-illustration{margin:18px 0;display:grid;grid-template-columns:26% 1fr;gap:8px 16px;align-items:center}.id-illustration img{width:100%;border-radius:8px}.id-illustration img:first-child{grid-row:1/3}.id-illustration figcaption{font-size:15px;color:#155781}@media(max-width:560px){.id-illustration{display:flex;flex-direction:column}.id-illustration img:first-child{width:48%}}
 </style>
 </head>
 <body>
@@ -547,6 +548,12 @@ function example(i){
  const sheet=el('section','sheet');
  sheet.append(el('strong','scope',r.scope),el('h3','','Какво предоставяте'));
  for(const [label,value] of r.need){const item=el('div','need');item.append(el('span','',label),el('b','',value));sheet.append(item)}
+ if(i===2){
+ const fig=el('figure','id-illustration'),house=el('img'),code=el('img');
+ house.src='/assets/property-types.webp';house.alt='Къща, жилищна сграда и земя';
+ code.src='/samples/id.jpg';code.alt='Примерен идентификатор 00000.000.000.0.0';
+ fig.append(house,code,el('figcaption','','Примерен идентификатор на апартамент'));sheet.append(fig)
+ }
  if(r.note)sheet.append(el('p','',r.note));
  sheet.append(el('h3','','Какво получавате'),el('p','','Справка за вписвания, отбелязвания и заличавания за периода 01.01.1995 – 30.12.2026 г.'),el('p','','Пример с измислени данни.'));
  if(i===2)sheet.append(el('p','','00000.000.000.0.0 · Самостоятелен обект, 67 кв. м, гр. Ямбол, ул. Примерна № 10, вх. А, ет. 2, ап. 4'));
