@@ -8,6 +8,7 @@ await db.exec("CREATE TABLE espravki_live_orders(id uuid PRIMARY KEY,status text
 await db.exec(await readFile('db/20261230_live_approvals.sql','utf8'));
 await db.exec(await readFile('db/20261230_n18_retention.sql','utf8'));
 await db.exec(await readFile('db/20261230_n18_retention.sql','utf8'));
+await db.exec(await readFile('db/20261230_secure_delivery.sql','utf8'));
 const ids=[1,2,3,4].map(n=>'00000000-0000-0000-0000-00000000000'+n);
 for(const [i,id] of ids.entries())await db.query("INSERT INTO espravki_live_orders(id,status,amount,encrypted_details,completed_at,retention_hold) VALUES($1,'paid',500,'synthetic',now()-$2::interval,$3)",[id,i===2?'29 days':'31 days',i===1]);
 const register=(id,charge)=>db.query("SELECT espravki_n18_register($1,$2,500,now(),'{}') AS n",[id,charge]);

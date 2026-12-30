@@ -4,6 +4,7 @@ import {liveDb,encryptDetails,decryptDetails,notifyPaid,missingSchema,maskEmail,
 import {checkRateLimit} from '../lib/live-rate-limit.js';
 import {bearerToken,staticAdminAuthorized,createAdminSession,readAdminSession,revokeAdminSession} from '../lib/live-admin.js';
 import {totpConfigured,consumeAdminTotp} from '../lib/live-totp.js';
+import {publishReport,downloadReport} from '../lib/secure-delivery.js';
 import {issueApproval,revokeApproval,redeemApproval,resumeApproval} from '../lib/live-approval.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
@@ -45,7 +46,7 @@ async function checkoutUrl(sql,order,details,env,deps){
  return session.url;
 }
 function orderView(o,d,reveal=false){
- return {id:o.id,service:o.service,status:o.status,amount:o.amount,region:d.region,subject_type:d.subjectType,subject_sample:reveal?d.subject:maskSubject(d.subjectType,d.subject),customer_email:reveal?d.email:maskEmail(d.email),masked:!reveal,created_at:o.created_at,paid_at:o.paid_at,admin_notified_at:o.admin_notified_at,customer_notified_at:o.customer_notified_at,pdf_sent_at:o.pdf_sent_at,withdrawal_requested_at:o.withdrawal_requested_at,withdrawal_client_notified_at:o.withdrawal_customer_notified_at,withdrawal_admin_notified_at:o.withdrawal_admin_notified_at};
+ return {id:o.id,service:o.service,status:o.status,amount:o.amount,region:d.region,subject_type:d.subjectType,subject_sample:reveal?d.subject:maskSubject(d.subjectType,d.subject),customer_email:reveal?d.email:maskEmail(d.email),masked:!reveal,purged:o.encrypted_details==='PURGED',report_available_at:o.report_available_at,created_at:o.created_at,paid_at:o.paid_at,admin_notified_at:o.admin_notified_at,customer_notified_at:o.customer_notified_at,pdf_sent_at:o.pdf_sent_at,withdrawal_requested_at:o.withdrawal_requested_at,withdrawal_client_notified_at:o.withdrawal_customer_notified_at,withdrawal_admin_notified_at:o.withdrawal_admin_notified_at};
 }
 function matchesSearch(o,d,q){
  if(!q)return true;
@@ -132,9 +133,16 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
     try{await (deps.revokeAdminSession||revokeAdminSession)(sql,bearerToken(req))}catch(err){if(!missingSchema(err))throw err}
     return response({ok:true});
    }
-  }else if(['checkout','status','withdraw-link','withdraw-confirm'].includes(action)){
+  }else if(['checkout','status','withdraw-link','withdraw-confirm','download-report'].includes(action)){
    const gate=await enforceLimit(req,env,action,deps);
    if(!gate.allowed)return limited(gate.retryAfter);
+  }
+  if(action==='download-report'&&req.method==='POST'){
+   if(env.ESPRAVKI_SECURE_DELIVERY_READY!=='true')return response({error:'Защитеното получаване още не е активно.'},503);
+   let b;try{b=await readJsonBody(req)}catch{return response({error:'Невалидни данни.'},400)}
+   const sql=await deps.liveDb(env),bytes=await downloadReport(sql,b,env.ESPRAVKI_LIVE_DATA_KEY);
+   if(!bytes)return response({error:'Невалидни данни или изтекъл код.'},404);
+   return new Response(bytes,{headers:{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="espravki.pdf"','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'}});
   }
   if(action==='admin-issue-approval'&&req.method==='POST'){
    if(!c.ready)return response({error:'Одобренията ще бъдат достъпни след завършване на подготовката.'},503);
@@ -188,7 +196,12 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    if(o.encrypted_details==='PURGED')return response({error:'Работните данни са заличени.'},410);
    if(action==='notify'){await notifyPaid(sql,id,env);return response({ok:true});}
    if(action==='withdraw-notify'){if(!o.withdrawal_requested_at)return response({error:'Няма отказ.'},404);await notifyWithdrawal(sql,o,env);return response({ok:true});}
-   return response({error:'Защитеният канал за получаване още не е активен.'},503);
+   if(env.ESPRAVKI_SECURE_DELIVERY_READY!=='true')return response({error:'Защитеният канал за получаване още не е активен.'},503);
+   if(req.headers.get('content-type')!=='application/pdf'||Number(req.headers.get('content-length')||0)>2000000)return response({error:'Само PDF до 2 MB.'},400);
+   const bytes=Buffer.from(await req.arrayBuffer());
+   if(bytes.length>2000000||bytes.subarray(0,5).toString()!=='%PDF-')return response({error:'Невалиден PDF.'},400);
+   const issued=await publishReport(sql,id,bytes,env.ESPRAVKI_LIVE_DATA_KEY);
+   return issued?response({ok:true,...issued}):response({error:'Заявката не е допустима или PDF се различава от първоначалния.'},409);
 
   }
   if(['withdraw-link','withdraw-confirm'].includes(action)&&req.method==='POST'){
@@ -200,13 +213,13 @@ export async function handler(req,env=process.env,deps={liveDb,createLiveSession
    if(action==='withdraw-link'){
     if(!isEmail(b.email))return response({error:'Невалиден имейл.'},400);
     const o=(await sql`SELECT * FROM espravki_live_orders WHERE id=${id} AND status='paid'`)[0];
-    if(o&&decryptDetails(id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY).email.toLowerCase()===b.email.toLowerCase()){
+    if(o&&o.encrypted_details!=='PURGED'&&decryptDetails(id,o.encrypted_details,env.ESPRAVKI_LIVE_DATA_KEY).email.toLowerCase()===b.email.toLowerCase()){
      const updated=await sql`UPDATE espravki_live_orders SET withdrawal_link_sent_at=now() WHERE id=${id} AND (withdrawal_link_sent_at IS NULL OR withdrawal_link_sent_at<now()-interval '15 minutes') RETURNING withdrawal_link_sent_at`;
      if(updated.length)await mail(env,{to:[b.email],subject:'Линк за отказ eSpravki.bg',text:'Потвърдете отказа: '+ORIGIN+'/withdraw.html#'+id+'.'+withdrawalToken(id,env)},'live-withdraw-link-'+id+'-'+new Date(updated[0].withdrawal_link_sent_at).getTime());
     }return response({ok:true});
    }
    if(b.confirm!==true||!equal(b.token,withdrawalToken(id,env)))return response({error:'Невалидно потвърждение.'},400);
-   const o=(await sql`UPDATE espravki_live_orders SET withdrawal_requested_at=COALESCE(withdrawal_requested_at,now()) WHERE id=${id} AND status='paid' AND pdf_digest IS NULL RETURNING *`)[0];
+   const o=(await sql`UPDATE espravki_live_orders SET withdrawal_requested_at=COALESCE(withdrawal_requested_at,now()) WHERE id=${id} AND status='paid' AND pdf_digest IS NULL AND encrypted_details<>'PURGED' RETURNING *`)[0];
    if(!o)return response({error:'Свържете се с нас на elhovodocs@gmail.com за обработка на отказа.'},409);
    try{await notifyWithdrawal(sql,o,env);return response({ok:true,notified:true})}catch{return response({ok:true,notified:false})}
   }
