@@ -228,6 +228,54 @@ main{max-width:none;padding:0;position:relative;overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.card,.cards,.carousel-arrow,.carousel-dot::before{transition:none!important;scroll-behavior:auto!important}}
 
+/* Light preview themes and illustrated service headings */
+body{background:#f4faff;color:#183452}
+header{background:#fff;border-bottom:1px solid #d5e7f2}
+.brand,.links a,.legal,.legal a,.map-credit{color:#193d62}
+.mark,.links a:hover{color:#0078ae}
+.legal{border-color:#d6e5f0}
+.hero{background:radial-gradient(ellipse at 2% 12%,#fff5bf 0%,transparent 34%),radial-gradient(ellipse at 95% 85%,#a7f5e1,transparent 46%),linear-gradient(130deg,#a4e7fd,#cae4ff 46%,#c9beff)}
+.hero::before{background:repeating-radial-gradient(ellipse 52% 85% at -12% 105%,transparent 0 23px,#fff7 24px 25px,transparent 26px 37px),repeating-radial-gradient(ellipse 46% 65% at 112% -12%,transparent 0 31px,#fff6 32px 33px,transparent 34px 46px);mask-image:linear-gradient(100deg,#000,transparent 43%,transparent 58%,#000)}
+.hero[data-theme="lagoon"]{background:linear-gradient(145deg,#bef6ed,#96d9ff 55%,#c4f6dd)}
+.hero[data-theme="lagoon"]::before{background:url('/assets/registry-aerial.webp') center/cover;filter:invert(1) hue-rotate(178deg);mix-blend-mode:multiply;opacity:.74;mask-image:none}
+.hero[data-theme="sunny"]{background:radial-gradient(circle at 8% 12%,#ffce65 0 7%,transparent 7.2%),radial-gradient(circle at 94% 80%,#ffc4ac 0 13%,transparent 13.2%),linear-gradient(130deg,#ffeac8,#fce0e9 52%,#cfceff)}
+.hero[data-theme="sunny"]::before{background:radial-gradient(#fff9 1.6px,transparent 2px) 0 0/19px 19px;mask-image:linear-gradient(135deg,#000,transparent 38%,transparent 60%,#000)}
+.note,.process,.process .arrow{color:#183e60}.process{border-color:#28618640}
+.carousel-dot::before{background:#6181a3}.carousel-dot[aria-current="true"]::before,.carousel-dot:hover::before{background:#075ca4;box-shadow:none}
+.carousel-arrow{box-shadow:0 6px 20px #244a7633}
+.card[data-position="active"]{background:white;box-shadow:0 24px 60px #123b732e,0 3px 8px #123b7312}
+.card[data-position="prev"],.card[data-position="next"]{background:#f4faff;box-shadow:0 14px 35px #17436a30}
+.card .card-details{padding:20px 30px}
+.card .card-details .head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;min-height:0;margin:0 0 12px}
+.card .head h2{font-size:clamp(23px,2.1vw,31px);letter-spacing:-.6px}
+.card .head .price{grid-column:2;grid-row:1;align-self:center;justify-self:end;margin:0;font-size:clamp(20px,2vw,27px);padding:7px 10px}
+.card .head .service-visual{grid-column:1/-1;justify-self:center;width:min(100%,260px);height:140px;object-fit:contain}
+.card[data-service="property"] .head .service-visual{width:232px;height:138px;object-fit:cover}
+.card .head .scope-title{grid-column:1/-1;text-align:center;font-size:clamp(23px,2.2vw,30px);margin:0 0 4px;color:#075b9e}
+.card .head .cadastre-link{grid-column:1/-1;margin:4px 0 0;border:1px solid #0871b4;background:#096cb2;color:white}
+.card .head .cadastre-link:hover{background:#06548f}
+.cadastre-copy small{color:#e2f5ff}
+.card:not([data-position="active"]) .card-details{visibility:hidden}
+.card:not([data-position="active"]) .side-summary{display:flex;position:absolute;top:0;bottom:0;width:46%;align-items:center;text-align:center;justify-content:center;flex-direction:column;gap:14px;color:#163f63;font-size:clamp(20px,1.8vw,27px);line-height:1.15}
+.card[data-position="prev"] .side-summary{left:2%}.card[data-position="next"] .side-summary{right:2%}
+.side-summary small,.side-summary b{font-size:1.06em;font-weight:800;color:#075b9e}
+.side-visual{width:85%;max-height:160px;height:auto;object-fit:contain;border-radius:12px}
+.card:not([data-position="active"]){height:var(--stage-height,510px);top:6%}
+.card:not([data-position="active"]) .card-details{flex:none}
+.carousel-nav{margin-top:5px}
+@media(max-width:850px){.card .card-details{padding:16px}.card .head h2{font-size:21px}}
+@media(max-width:680px){
+.card .card-details{padding:14px 12px}
+.card .head h2{font-size:18px}.card .head .price{font-size:17px;padding:6px}
+.card .head .service-visual{height:110px;width:185px}
+.card .head .scope-title{font-size:22px}
+.card:not([data-position="active"]) .side-summary{display:none}
+.card .head .cadastre-link{font-size:13px}.cadastre-thumb{width:44px;height:48px}
+.card .head .cadastre-copy small{font-size:10px}
+}
+.card:not([data-position="active"]) .card-details .head{visibility:hidden}
+@media(min-width:681px){#prev-service{left:-15px}#next-service{right:-15px}}
+
 </style>
 </head>
 <body>
@@ -307,7 +355,7 @@ function setActive(index,announce=true){
 }
 function sizeStage(){
  const heights=cardNodes.map(card=>Math.ceil(card.querySelector('.card-details').scrollHeight+2));
- if(heights.length)cards.style.setProperty('--stage-height',Math.max(322,heights[active],...heights.map((h,i)=>i===active?h:Math.ceil(h*.78)+42))+8+'px');
+ if(heights.length)carousel.style.setProperty('--stage-height',Math.max(322,heights[active],...heights.map((h,i)=>i===active?h:Math.ceil(h*.78)+42))+8+'px');
 }
 catalog.forEach((x,i)=>{
  const article=el('article','card');
@@ -319,8 +367,9 @@ catalog.forEach((x,i)=>{
  visual.src='/assets/'+({regional:'bg-regional.webp',national:'bg-national.webp',property:'property-types.webp'}[x.id]);
  visual.alt=x.id==='regional'?'България с отбелязана една област':x.id==='national'?'България с отбелязани всички 28 области':'Различни видове недвижими имоти';
  visual.width=660;visual.height=392;visual.decoding='async';
- const h2=el('h2','',x.title);h2.append(el('small','scope-title',x.subtitle||'Всички видове имоти'));
- head.append(visual,h2,el('span','price',money(x.price)));
+ const heading=x.id==='property'?'Справка за имот':'Справка за лице / фирма';
+ head.append(el('h2','',heading),el('span','price',money(x.price)),visual);
+ if(x.subtitle)head.append(el('strong','scope-title',x.subtitle));
  const list=el('ul','acts');acts.forEach(a=>list.append(el('li','',a)));
  const actions=el('div','actions');
  const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>{if(i===active&&Date.now()>=suppressClickUntil)example(i)};
@@ -329,15 +378,15 @@ catalog.forEach((x,i)=>{
  body.append(head,el('div','listtitle','Какво може да съдържа справката?'),list);
  if(x.id==='property'){
    const kais=el('a','cadastre-link');kais.href='https://kais.cadastre.bg/bg/Map';kais.target='_blank';kais.rel='noopener noreferrer';
-   kais.setAttribute('aria-label','Отвори кадастралната карта на АГКК в нов раздел');
+   kais.setAttribute('aria-label','Намери идентификатор на имот на картата в КАИС (нов раздел)');
    const thumb=el('img','cadastre-thumb');thumb.src='/assets/registry-hero.webp';thumb.alt='';thumb.width=100;thumb.height=60;
-   const copy=el('span','cadastre-copy');copy.append(el('strong','','Кадастрална карта'),el('small','','Намери имот в КАИС (АГКК)'));
+   const copy=el('span','cadastre-copy');copy.append(el('strong','','Намери идентификатор на имот на картата'),el('small','','Кадастрална карта на АГКК · КАИС'));
    kais.append(thumb,copy,el('span','external-arrow','↗'));
    kais.onclick=e=>{if(i!==active||Date.now()<suppressClickUntil)e.preventDefault()};
-   body.append(kais);
+   head.append(kais);
  }
  body.append(actions);
- const summary=el('div','side-summary');summary.setAttribute('aria-hidden','true');const mini=el('img','side-visual');mini.src=visual.src;mini.alt='';mini.width=660;mini.height=392;summary.append(mini,el('strong','',x.title));summary.append(el('small','',x.subtitle||'Всички видове имоти'));summary.append(el('b','',money(x.price)));
+ const summary=el('div','side-summary');summary.setAttribute('aria-hidden','true');const mini=el('img','side-visual');mini.src=visual.src;mini.alt='';mini.width=660;mini.height=392;summary.append(el('strong','',heading),mini);if(x.subtitle)summary.append(el('small','',x.subtitle));summary.append(el('b','',money(x.price)));
  article.append(body,summary);article.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil&&i!==active)setActive(i)});
  cards.append(article);cardNodes.push(article);
  const dot=el('button','carousel-dot');dot.type='button';dot.setAttribute('aria-label','Покажи '+serviceLabel(x));dot.onclick=()=>setActive(i);dotGroup.append(dot);indicators.push(dot);
@@ -355,8 +404,10 @@ setActive(0,false);
 
 // Optional visual alternatives are preview-only query parameters; no effect on order flow.
 if(typeof location!=='undefined'){
- const theme=new URLSearchParams(location.search).get('design');
- if(['aerial','blueprint'].includes(theme))document.getElementById('services-hero').dataset.theme=theme;
+ const params=new URLSearchParams(location.search);
+ const theme=params.get('design');
+ const initial=catalog.findIndex(x=>x.id===params.get('service'));if(initial>0)setActive(initial,false);
+ if(['lagoon','sunny'].includes(theme))document.getElementById('services-hero').dataset.theme=theme;
 }
 
 function example(i){
