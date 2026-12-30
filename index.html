@@ -276,16 +276,18 @@ header{background:#fff;border-bottom:1px solid #d5e7f2}
 .card:not([data-position="active"]) .card-details .head{visibility:hidden}
 @media(min-width:681px){#prev-service{left:-15px}#next-service{right:-15px}}
 
-.service-guide{display:grid;grid-template-columns:clamp(112px,12vw,166px) 1fr;align-items:center;gap:16px;padding:12px;margin:16px 0 0;background:#eff7fd;border:1px solid #d5e7f5;border-radius:14px;text-align:left}
-.service-guide figure,.service-guide video{margin:0;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:linear-gradient(130deg,#d2efff,#c4dafa);display:grid;place-items:center}
-.service-guide img{display:block;width:100%;height:100%;object-fit:contain;max-height:92px}
-[data-service="property"] .service-guide img{object-fit:cover}
-[data-service="national"] .service-guide figure{background:linear-gradient(140deg,#d2f7f2,#c7e5ff)}
-.service-guide small{display:block;color:#126890;font-weight:700;font-size:12px;line-height:1.35}
-.service-guide h3{margin:4px 0;color:#133b5e;font-size:17px;line-height:1.22}
-.service-guide p{margin:0;color:#37536c;font-size:13px;line-height:1.4}
-@media(max-width:850px){.service-guide{grid-template-columns:90px 1fr;gap:10px;padding:10px}.service-guide h3{font-size:15px}}
-@media(max-width:560px){.service-guide{grid-template-columns:74px 1fr;align-items:start}.service-guide p{grid-column:1/-1}.service-guide div{display:contents}.service-guide figure{grid-row:1/3;align-self:center}.service-guide h3,.service-guide small{grid-column:2;margin:0}.service-guide video{grid-column:1/-1}.service-guide:has(video){display:flex;flex-direction:column}}
+.howto{background:#edf6ff;border:1px solid #c7dff5;border-radius:12px;margin:0 0 12px;color:#183852;text-align:left}
+.howto summary{cursor:pointer;list-style:none;padding:12px 15px;display:flex;align-items:center;gap:10px;min-height:48px;color:#075991;font-weight:700;font-size:16px}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary:before{content:'?';display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1169a8;color:white;font-size:15px}
+.howto summary:after{content:'';margin-left:auto;margin-right:4px;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px)}
+.howto[open] summary:after{transform:rotate(225deg)}
+.howto summary:hover{color:#04395c}
+.howto ol{margin:0 15px 4px;padding:0 0 0 22px;font-size:14px;line-height:1.45}
+.howto li{padding:0 0 8px 3px}.howto li::marker{font-weight:bold;color:#075991}
+.howto p.guide-result{font-size:14px;color:#163f63;font-weight:600;margin-bottom:8px}.howto a{display:inline-flex;align-items:center;min-height:44px;margin:0 16px 6px;font-size:14px;color:#075991;text-underline-offset:3px;font-weight:700}
+.howto p{margin:0 16px;font-size:13px;color:#37536c;line-height:1.45}
+@media(max-width:560px){.howto summary{font-size:15px;padding:10px}.howto ol{margin:0 10px 4px}.howto p,.howto a{margin:0 10px 5px}}
 </style>
 </head>
 <body>
@@ -354,7 +356,7 @@ const serviceLabel=x=>x.subtitle?x.title+' — '+x.subtitle:x.title;
 function setActive(index,announce=true){
  active=(index+catalog.length)%catalog.length;
  cardNodes.forEach((card,i)=>{
-  if(i!==active)card.querySelectorAll('video').forEach(v=>v.pause());
+  card.querySelectorAll('details').forEach(d=>{if(i!==active)d.open=false;d.inert=i!==active;});
   const rel=(i-active+catalog.length)%catalog.length;
   card.dataset.position=rel===0?'active':rel===1?'next':'prev';
   card.setAttribute('aria-current',i===active?'true':'false');
@@ -369,22 +371,19 @@ function sizeStage(){
  const heights=cardNodes.map(card=>Math.ceil(card.querySelector('.card-details').scrollHeight+2));
  if(heights.length)carousel.style.setProperty('--stage-height',Math.max(322,heights[active],...heights.map((h,i)=>i===active?h:Math.ceil(h*.78)+42))+8+'px');
 }
-const guides={
- regional:{title:'Справка в избрана област',text:'Как да изберете област, да подадете заявка за лице или фирма и да разчетете вписванията в справката.',src:''},
- national:{title:'Справка за всички области',text:'Как да заявите проверка за лице или фирма в цялата страна и да прегледате резултатите по служби по вписванията.',src:''},
- property:{title:'Справка за конкретен имот',text:'Как да намерите идентификатора в КАИС, да подадете заявката и да разчетете вписаните актове за имота.',src:''}
+const stepsByService={
+ regional:['Изберете областта, в която да се проверят вписванията. Подгответе трите имена и ЕГН на лицето или наименованието и ЕИК на фирмата.','В PDF файла ще видите намерените вписвания за избраната област, включително данни за актовете, страните и имотите.'],
+ national:['Подгответе трите имена и ЕГН на лицето или наименованието и ЕИК на фирмата. Проверката обхваща всички служби по вписванията.','В PDF файла ще видите намерените актове, страни и имоти, подредени по служби по вписванията.'],
+ property:['Отворете картата на КАИС от бутона по-горе. Изберете имота и копирайте идентификатора му. За апартамент отворете сградата, изберете етаж и намерете апартамента в списъка „СОС“. Копирайте целия номер на апартамента.','В PDF файла ще видите данните за имота и намерените вписвания, отбелязвания и заличавания за него.']
 };
-function serviceGuide(x,visual){
- const g=guides[x.id],section=el('section','service-guide'),copy=el('div');
- section.setAttribute('aria-label','Видеоръководство — '+g.title);
- if(g.src){
-  const player=el('video');player.controls=true;player.preload='none';player.playsInline=true;player.poster=visual.src;player.src=g.src;
-  player.setAttribute('aria-label',g.title);section.append(player);
- }else{
-  const frame=el('figure'),cover=el('img');cover.src=visual.src;cover.alt='';frame.append(cover);section.append(frame);
- }
- copy.append(el('small','',g.src?'Видеоръководство':'Видеоръководство · Очаквайте скоро'),el('h3','',g.title),el('p','',g.text));
- section.append(copy);return section;
+function serviceGuide(x,i){
+ const d=el('details','howto'),summary=el('summary','','Как да заявя?'),steps=el('ol');
+ const [prepare,result]=stepsByService[x.id];
+ for(const text of [prepare,'Натиснете „Заяви услуга“. Ако още нямате код за одобрение, изберете „Свържете се с нас“ за предварителна проверка.','След одобрение въведете кода и имейла си, потвърдете условията и платете. Ще получите справката по имейл.'])steps.append(el('li','',text));
+ const link=el('a','','Виж примерна справка (PDF) ↗');link.href='/samples/'+(i+1)+'.pdf';link.target='_blank';link.rel='noopener noreferrer';
+ d.append(summary,steps,el('p','guide-result',result),el('p','','Не изпращайте ЕГН или документи по обикновен имейл.'),link);
+ d.addEventListener('toggle',()=>requestAnimationFrame(sizeStage));
+ return d;
 }
 catalog.forEach((x,i)=>{
  const article=el('article','card');
@@ -404,7 +403,7 @@ catalog.forEach((x,i)=>{
  const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>{if(i===active&&Date.now()>=suppressClickUntil)example(i)};
  const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>{if(i===active&&Date.now()>=suppressClickUntil)order(i)};
  actions.append(exampleBtn,orderBtn);
- body.append(head,el('div','listtitle','Какво може да съдържа справката?'),list);
+ body.append(head,serviceGuide(x,i),el('div','listtitle','Какво може да съдържа справката?'),list);
  if(x.id==='property'){
    const kais=el('a','cadastre-link');kais.href='https://kais.cadastre.bg/bg/Map';kais.target='_blank';kais.rel='noopener noreferrer';
    kais.setAttribute('aria-label','Намери идентификатор на имот на картата в КАИС (нов раздел)');
@@ -414,7 +413,7 @@ catalog.forEach((x,i)=>{
    kais.onclick=e=>{if(i!==active||Date.now()<suppressClickUntil)e.preventDefault()};
    head.append(kais);
  }
- body.append(actions,serviceGuide(x,visual));
+ body.append(actions);
  const summary=el('div','side-summary');summary.setAttribute('aria-hidden','true');const mini=el('img','side-visual');mini.src=visual.src;mini.alt='';mini.width=660;mini.height=392;summary.append(el('strong','',heading),mini);if(x.subtitle)summary.append(el('small','',x.subtitle));summary.append(el('b','',money(x.price)));
  article.append(body,summary);article.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil&&i!==active)setActive(i)});
  cards.append(article);cardNodes.push(article);
