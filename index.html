@@ -93,7 +93,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .legal .admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #41688e;border-radius:8px;color:#d5e7fb;text-decoration:none;font-weight:600;background:#102441}
 .legal .admin-entry:hover,.legal .admin-entry:focus-visible{background:#193a5e;outline:2px solid #83c3ff;outline-offset:2px}
 /* Original eSpravki carousel design. Checkout and availability logic unchanged. */
-:root{--ink:#07182c;--navy:#071a34;--sky:#5ce2ff;--muted:#a9c5e0;--card-width: 32%}
+:root{--ink:#07182c;--navy:#071a34;--sky:#5ce2ff;--muted:#a9c5e0;--card-width: 48%}
 body{background:#07162e;color:#eef6ff;font:16px/1.45 Arial,sans-serif}
 header{background:#07162eeb;border-bottom:1px solid #ffffff14}
 nav{max-width:1240px;padding:17px 30px}
@@ -106,22 +106,30 @@ main{max-width:none;padding:0;position:relative;overflow:hidden}
 .hero-heading h1{font-size:clamp(31px,4vw,47px);letter-spacing:-1.55px;line-height:1.13;margin:0 0 9px;color:#fff;font-weight:760;text-wrap:balance}
 .hero-heading p{margin:0;color:#a8c9e6;font-size:16px;line-height:1.5}
 .test{justify-content:center;text-align:center;color:#c3d6e9;font-size:12px;min-height:18px;margin:12px 0 0}
-.carousel{width:min(1340px,100%);margin:0 auto;position:relative}
+.carousel{width:min(1320px,100%);margin:0 auto;position:relative}
 .cards{width:100%;position:relative;display:block;height:var(--stage-height,390px);min-height:320px;perspective:1600px;touch-action:pan-y;user-select:none;transition:height .25s ease}
 .card{width:var(--card-width);position:absolute;left:50%;top:0;transform-origin:center center;transform:translateX(-50%);border:1px solid #c5dbed;border-radius:22px;padding:0;color:#112745;display:flex;flex-direction:column;min-height:0;background:#fbfdff;box-shadow:0 22px 65px #01081787,0 1px 1px #fff3;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease,filter .32s ease,background .32s ease;overflow:hidden;will-change:transform}
 .card[data-position="active"]{transform:translateX(-50%);z-index:4;filter:none;border-color:#dbf1ff;opacity:1;cursor:default}
- .card[data-position="prev"]{transform:translateX(-156.25%) translateY(28px) scale(.94);transform-origin:center top;z-index:2;filter:none;opacity:1;cursor:pointer;background:#eaf2fa;box-shadow:0 12px 35px #01081752}
-.card[data-position="next"]{transform:translateX(56.25%) translateY(28px) scale(.94);transform-origin:center top;z-index:2;filter:none;opacity:1;cursor:pointer;background:#eaf2fa;box-shadow:0 12px 35px #01081752}
-.card-details{padding:22px 20px 20px;display:flex;flex-direction:column;flex:1}
+ .card[data-position="prev"]{transform:translateX(-100%) translateY(42px) scale(.78);transform-origin:center top;z-index:2;filter:saturate(.88);opacity:1;cursor:pointer;background:#eaf2fa;box-shadow:0 12px 35px #01081752}
+.card[data-position="next"]{transform:translateX(0%) translateY(42px) scale(.78);transform-origin:center top;z-index:2;filter:saturate(.88);opacity:1;cursor:pointer;background:#eaf2fa;box-shadow:0 12px 35px #01081752}
+.card-details{padding:28px 30px 26px;display:flex;flex-direction:column;flex:1}
 .card:not([data-position="active"]) .actions button{opacity:.72}
+.side-summary{display:none}
+.card:not([data-position="active"]) .head{visibility:hidden;min-height:130px}
+.card:not([data-position="active"]) .side-summary{display:flex;position:absolute;top:24px;width:43%;flex-direction:column;gap:6px;pointer-events:none;color:#153352;font-size:22px;line-height:1.15}
+.card[data-position="prev"] .side-summary{left:25px}
+.card[data-position="next"] .side-summary{right:25px;text-align:right;align-items:flex-end}
+.side-summary small{font-size:15px;color:#395b7b}
+.side-summary b{font-size:25px;color:#0b559e}
+.card[data-position="active"]{box-shadow:0 28px 80px #020a20b3,0 0 0 1px #e8faff80}
 .card:not([data-position="active"]):hover{background:#f7fbff;border-color:#94d9ff}
 .head{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;min-height:68px;align-items:center;margin-bottom:12px}
 .symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:15px;background:#e6f1fc;font-size:26px;color:#1768b7}
-.head h2{font-size:20px;line-height:1.13;letter-spacing:-.65px;color:#10294a}
+.head h2{font-size:25px;line-height:1.13;letter-spacing:-.65px;color:#10294a}
 .head small{font-size:14px;color:#50708c;margin-top:5px;font-weight:600;letter-spacing:0}
-.price{font-size:20px;letter-spacing:-.6px;border-radius:12px;padding:9px 10px;background:#e5f1fd;color:#0a4b95;align-self:start;margin-top:3px}
+.price{font-size:26px;letter-spacing:-.6px;border-radius:12px;padding:9px 10px;background:#e5f1fd;color:#0a4b95;align-self:start;margin-top:3px}
 .listtitle{background:none;color:#28445f;margin:6px 0 8px;padding:0;font-size:13px;font-weight:750;border-radius:0}
-.acts{columns:2;column-gap:14px;font-size:12.5px;line-height:1.45;margin:0 0 20px;list-style:none;padding:0;flex:1}
+.acts{columns:2;column-gap:22px;font-size:14px;line-height:1.45;margin:0 0 20px;list-style:none;padding:0;flex:1}
 .acts li{margin:4px 0;gap:6px;color:#253f59}
 .acts li::before{content:'✓';background:#e2f5ee;color:#177850;font-size:11px;width:15px;height:15px;line-height:15px;font-weight:bold}
 .actions{grid-template-columns:1fr 1.3fr;gap:10px;margin-top:auto;border-top:1px solid #e4edf4;padding-top:16px}
@@ -131,9 +139,12 @@ main{max-width:none;padding:0;position:relative;overflow:hidden}
 .primary{background:#0878cd;border:1px solid #0878cd;color:white;box-shadow:0 4px 13px #0566be22}
 .primary:hover{background:#0668b6;border-color:#0668b6}
 .carousel-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:17px auto 0}
-.carousel-arrow{min-width:50px;width:50px;height:50px;min-height:50px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #c8eaff55;background:#153952c4;color:#fff;font-size:29px;line-height:1;box-shadow:0 7px 22px #020e254d;transition:background .2s,transform .2s}
-.carousel-arrow:hover{background:#225e88;transform:scale(1.05)}
-.carousel-arrow:active{transform:scale(.97)}
+.carousel-arrow{position:absolute;z-index:6;top:calc((var(--stage-height,390px) - 60px)/2);width:60px;height:60px;min-width:60px;min-height:60px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #fff9;background:linear-gradient(145deg,#f5fcff,#cbe5fd);color:#163d67;box-shadow:0 8px 26px #020d26a0,inset 0 1px 0 #fff;transition:background .2s,transform .2s,box-shadow .2s}
+#prev-service{left:0}#next-service{right:0}
+.carousel-arrow::after{content:'';display:block;width:13px;height:13px;border-top:3px solid currentColor;border-right:3px solid currentColor;transform:rotate(45deg);margin-right:5px;border-radius:1px}
+#prev-service::after{transform:rotate(-135deg);margin-right:0;margin-left:5px}
+.carousel-arrow:hover{background:#fff;box-shadow:0 8px 30px #47a8f770;transform:scale(1.08)}
+.carousel-arrow:active{transform:scale(.94)}
 .carousel-dots{display:flex;align-items:center;gap:2px}
 .carousel-dot{width:36px;min-width:36px;min-height:44px;background:transparent;padding:0;display:grid;place-items:center;border-radius:10px}
 .carousel-dot::before{content:'';display:block;width:8px;height:8px;border-radius:10px;background:#7293b6;transition:width .2s,background .2s}
@@ -149,56 +160,51 @@ main{max-width:none;padding:0;position:relative;overflow:hidden}
  .hero{padding-top:48px}
  .carousel-nav{margin-top:22px}
 }
-@media(min-width:851px) and (max-width:1120px){
- .card-details{padding:18px 14px}
- .head{grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center}
- .symbol{width:34px;height:34px;font-size:21px}
- .head h2{font-size:18px}
- .head .price{grid-column:2;justify-self:start;margin:0;padding:5px 8px;font-size:18px}
- .acts{columns:1;font-size:13px}
- .actions{grid-template-columns:1fr;gap:7px}
+@media(max-width:1000px){
+ :root{--card-width:54%}
+ .card[data-position="prev"]{transform:translateX(-100%) translateY(34px) scale(.75)}
+ .card[data-position="next"]{transform:translateX(0%) translateY(34px) scale(.75)}
+ .card-details{padding:23px 20px}
+ .head h2{font-size:21px}
+ .price{font-size:22px}
+ .acts{font-size:13px;column-gap:13px}
+ .carousel-arrow{width:48px;height:48px;min-width:48px;min-height:48px}
 }
-@media(max-width:850px){
- :root{--card-width:100%}
- .carousel{display:flex;flex-direction:column}
- .carousel-nav{order:-1;margin:0 auto 16px}
- .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:auto;min-height:0;perspective:none}
- .card{position:relative;left:auto;top:auto;width:100%;will-change:auto}
- .card[data-position="active"]{grid-column:1/-1;grid-row:1;transform:none;width:min(520px,100%);justify-self:center}
- .card[data-position="prev"]{grid-column:1;grid-row:2;transform:none}
- .card[data-position="next"]{grid-column:2;grid-row:2;transform:none}
- .card:not([data-position="active"]) .acts{columns:1}
- .card:not([data-position="active"]) .head{grid-template-columns:34px minmax(0,1fr)}
- .card:not([data-position="active"]) .price{grid-column:2;justify-self:start}
- .card:not([data-position="active"]) .symbol{width:34px;height:34px}
- .card:not([data-position="active"]) .actions{grid-template-columns:1fr}
-
+@media(max-width:680px){
+ :root{--card-width:84%}
  main{max-width:none;padding:0}
  nav{padding:13px 15px}.brand{font-size:23px}.mark{font-size:29px}.links{gap:13px}
  .hero{padding:29px 10px 24px;min-height:0;background-position:center}
  .hero-heading h1{font-size:34px;letter-spacing:-1px}
  .hero-heading{margin-bottom:20px}
- .head h2{font-size:20px}
+ .card[data-position="prev"]{transform:translateX(-100%) translateY(25px) scale(.77)}
+ .card[data-position="next"]{transform:translateX(0%) translateY(25px) scale(.77)}
  .card-details{padding:18px 20px}
+ .head h2{font-size:20px}
  .actions button{min-height:46px}
+ .carousel-arrow{position:relative;top:auto;width:48px;height:48px;min-width:48px;min-height:48px}
+ .carousel-nav{margin:10px auto 0}
+ .card:not([data-position="active"]) .side-summary{display:none}
+ .card:not([data-position="active"]) .head{visibility:visible;min-height:68px}
  .legal{margin-top:20px}
 }
 @media(max-width:560px){
- :root{--card-width:100%}
+ :root{--card-width:86%}
  nav{padding:12px 12px;flex-wrap:nowrap}.brand{font-size:22px}.mark{font-size:27px}.links{gap:12px}.links a{font-size:13px}
  .hero{padding:25px 7px 18px;background-position:center,center,18% center}
  .hero-heading{padding:0 13px;margin-bottom:16px}
  .hero-heading h1{font-size:29px;font-weight:740;letter-spacing:-.8px;line-height:1.16}
  .hero-heading p{font-size:14px}
  .test{font-size:12px;margin-top:8px}
- .cards{grid-template-columns:1fr;min-height:0;gap:12px}
+ .cards{min-height:322px}
  .card{border-radius:18px}
- .card[data-position="prev"]{grid-column:1;grid-row:2;transform:none}
- .card[data-position="next"]{grid-column:1;grid-row:3;transform:none}
+
+
  .card-details{padding:16px 14px 14px}
  .head{grid-template-columns:36px minmax(0,1fr) auto;gap:7px;min-height:49px;margin-bottom:8px}
  .symbol{width:36px;height:36px;border-radius:10px;font-size:21px}
  .head h2{font-size:17px;letter-spacing:-.4px}
+ .card:not([data-position="active"]) .head{min-height:49px}
  .head small{font-size:12px;margin-top:4px}
  .price{font-size:17px;padding:7px 8px;border-radius:8px}
  .listtitle{font-size:12px;margin:6px 0 5px}
@@ -207,12 +213,9 @@ main{max-width:none;padding:0;position:relative;overflow:hidden}
  .acts li::before{font-size:10px;width:13px;height:13px;line-height:13px}
  .actions{gap:8px;padding-top:11px}
  .actions button{min-height:44px;font-size:13px;padding:8px}
- .card:not([data-position="active"]) .acts{columns:2}
- .card:not([data-position="active"]) .head{grid-template-columns:36px minmax(0,1fr) auto}
- .card:not([data-position="active"]) .price{grid-column:auto}
- .card:not([data-position="active"]) .actions{grid-template-columns:1fr 1.3fr}
+
  .carousel-nav{margin-top:13px;gap:14px}
- .carousel-arrow{width:46px;min-width:46px;height:46px;min-height:46px;font-size:26px}
+ .carousel-arrow{width:46px;min-width:46px;height:46px;min-height:46px}
  .note{font-size:12px;margin:6px auto 14px}
  .process{font-size:12px;gap:8px;padding:13px 0 0}
  .legal{margin-top:10px;padding:20px 15px}
@@ -239,9 +242,9 @@ main{max-width:none;padding:0;position:relative;overflow:hidden}
 <section class="carousel" id="service-carousel" aria-label="Изберете справка" aria-roledescription="въртележка">
 <div class="cards" id="cards"></div>
 <div class="carousel-nav">
-<button class="carousel-arrow" id="prev-service" type="button" aria-label="Предишна услуга">‹</button>
+<button class="carousel-arrow" id="prev-service" type="button" aria-label="Предишна услуга"></button>
 <div class="carousel-dots" id="carousel-dots" role="group" aria-label="Избор на услуга"></div>
-<button class="carousel-arrow" id="next-service" type="button" aria-label="Следваща услуга">›</button>
+<button class="carousel-arrow" id="next-service" type="button" aria-label="Следваща услуга"></button>
 </div>
 <p class="sr-only" id="selected-service" aria-live="polite"></p>
 </section>
@@ -301,7 +304,7 @@ function setActive(index,announce=true){
 }
 function sizeStage(){
  const heights=cardNodes.map(card=>Math.ceil(card.querySelector('.card-details').scrollHeight+2));
- if(heights.length)cards.style.setProperty('--stage-height',Math.max(322,...heights)+34+'px');
+ if(heights.length)cards.style.setProperty('--stage-height',Math.max(322,heights[active],...heights.map((h,i)=>i===active?h:Math.ceil(h*.78)+42))+8+'px');
 }
 catalog.forEach((x,i)=>{
  const article=el('article','card');
@@ -318,7 +321,8 @@ catalog.forEach((x,i)=>{
  const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>{if(i===active&&Date.now()>=suppressClickUntil)order(i)};
  actions.append(exampleBtn,orderBtn);
  body.append(head,el('div','listtitle','Какво може да съдържа справката?'),list,actions);
- article.append(body);article.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil&&i!==active)setActive(i)});
+ const summary=el('div','side-summary');summary.setAttribute('aria-hidden','true');summary.append(el('strong','',x.title));if(x.subtitle)summary.append(el('small','',x.subtitle));summary.append(el('b','',money(x.price)));
+ article.append(body,summary);article.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil&&i!==active)setActive(i)});
  cards.append(article);cardNodes.push(article);
  const dot=el('button','carousel-dot');dot.type='button';dot.setAttribute('aria-label','Покажи '+serviceLabel(x));dot.onclick=()=>setActive(i);dotGroup.append(dot);indicators.push(dot);
 });
