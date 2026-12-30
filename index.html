@@ -305,13 +305,52 @@ header{background:#fff;border-bottom:1px solid #d5e7f2}
 .walk p{margin:12px auto;text-align:left;max-width:480px;font-size:14px}
 .walknav{display:flex;justify-content:space-between;gap:6px}.walknav button{font-size:14px}.walknav .back{background:#fff;color:#155683}.forward{margin-left:auto;background:#114e83;color:white}
 @media(max-width:560px){.walk{padding:0 8px 10px}.walk h3{font-size:17px}.walknav button{padding:7px;font-size:13px}.scene .hit{font-size:13px}.walk .scene{padding:8px}}
+.dialog:has(.sheet){width:min(850px,96vw);background:white}.sheet{font-weight:700;font-size:17px;line-height:1.45;overflow-wrap:anywhere}.sheet h3{margin:22px 0 10px;font-size:21px}.sheet h4{background:#113a60;color:white;padding:13px;border-radius:10px;margin:22px 0 4px}.scope{font-size:21px;color:#0569aa}.need,.report-row{display:grid;grid-template-columns:32% 1fr;gap:12px;padding:12px;border-radius:8px}.need{background:#e2f2ff;margin:8px 0;font-size:19px}.report-row:nth-of-type(odd){background:#edf4fa}.report-row b{white-space:pre-line}.sheet span{color:#145580}
+@media(max-width:600px){.need,.report-row{grid-template-columns:1fr;gap:4px}.sheet span{font-size:15px}.dialog:has(.sheet){padding:15px}}
+.walk .scene:has(.parcelmap){overflow:hidden;isolation:isolate;min-height:235px;background:#a5c8a9}
+.parcelmap{position:absolute;inset:-15% -8%;transform:rotate(-12deg);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);z-index:-1;background:#fff9de;gap:4px}
+.parcelmap span{display:grid;place-items:center;background:repeating-linear-gradient(90deg,#c2db93 0 6px,#b6d084 6px 9px);border:1px solid #3b7056;font-weight:bold;color:#184b41}
+.parcelmap span:nth-child(even){background:#ead893}.parcelmap span:nth-child(5){background:#ffcb54;outline:3px solid #e85818}
+.scene[data-art=parcel] .hit{width:28%;height:72px;background:#ffeab3;color:#733010;border:3px solid #e64e1b;transform:rotate(-12deg);font-size:18px}
+.scene[data-art=identifier] .mockline{font-weight:bold;background:white;color:#163853}
+.scene[data-art=identifier] .hit{background:#00744f;font-size:18px}
+.scene:has(.parcelmap) .hit:before{color:#d23d00;text-shadow:0 2px 2px white}
+body[data-look]{--accent:#1855d5;--ink:#112f61;--pale:#eaf3ff}
+body[data-look] .brand{gap:12px;color:var(--ink);font-weight:900;letter-spacing:-1.3px}.word b{color:var(--accent)}
+.brand .mark{display:block;width:36px;height:36px;position:relative;background:var(--accent);border-radius:50% 50% 50% 6px;transform:rotate(-45deg);box-shadow:inset 4px 4px 10px #ffffff38}
+.mark:after{content:'';position:absolute;inset:8px;border:5px solid white;border-radius:50%}
+.mark:before{content:'';position:absolute;width:9px;height:9px;background:#ffb13c;right:-1px;top:-2px;border-radius:50%;border:2px solid white}
+body[data-look] .card[data-position=active] .primary{background:var(--accent);border-color:var(--accent)}
+body[data-look] .card .head .scope-title,body[data-look] .price,body[data-look] .howto summary{color:var(--accent)}
+body[data-look] .price,body[data-look] .howto{background:var(--pale)}
+body[data-look] .howto summary:before{background:var(--accent)}
+body[data-look=atlas] .hero{background:radial-gradient(ellipse at 2% 12%,#fff5bf,transparent 35%),radial-gradient(ellipse at 94% 82%,#78ecde,transparent 48%),linear-gradient(130deg,#95d7ff,#cbdcff 45%,#abafff)}
+body[data-look=mint]{--accent:#006854;--ink:#103932;--pale:#e1f8ef;background:#f3fbf7}
+body[data-look=mint] .mark{border-radius:6px;transform:rotate(-9deg);box-shadow:5px 4px #6dddbb,9px 8px #c7f7e3;margin-right:5px}
+body[data-look=mint] .mark:before{display:none}
+body[data-look=mint] .mark:after{inset:8px 8px 12px;border:0;border-bottom:4px solid white;border-left:4px solid white;border-radius:1px;transform:rotate(-42deg)}
+body[data-look=mint] .hero{background:linear-gradient(120deg,#c1f3db,#fff9d8 55%,#95dfc2)}
+body[data-look=mint] .hero:before{background:url('/assets/registry-aerial.webp') center/cover;filter:invert(1) hue-rotate(165deg);mix-blend-mode:multiply;opacity:.72;mask-image:none}
+body[data-look=mint] .card[data-position=active]{border:2px solid #075845;border-radius:9px;box-shadow:8px 9px #0e775b30}
+body[data-look=mint] .head h2,body[data-look=mint] .word{font-family:Georgia,serif}
+body[data-look=mint] .actions button{border-radius:30px}
+body[data-look=pop]{--accent:#6335bc;--ink:#311961;--pale:#f1ebff;background:#fff9ee}
+body[data-look=pop] .hero{background:radial-gradient(circle at 8% 12%,#ffb128 0 9%,transparent 9.2%),radial-gradient(circle at 96% 83%,#fc9e83 0 14%,transparent 14.2%),linear-gradient(130deg,#ffeac8,#fce0e9 52%,#cfbeff)}
+body[data-look=pop] .hero:before{background:radial-gradient(#fff9 1.6px,transparent 2px) 0 0/19px 19px}
+body[data-look=pop] .mark{transform:rotate(8deg);border-radius:13px;background:#6637be;box-shadow:4px 4px #ffae32}
+body[data-look=pop] .mark:after{inset:5px 10px 10px 5px;border-width:4px}
+body[data-look=pop] .mark:before{border:0;width:13px;height:5px;transform:rotate(45deg);top:25px;right:2px;background:white}
+body[data-look=pop] .card[data-position=active]{border:2px solid #40235f;box-shadow:7px 7px #482965;border-radius:28px}
+body[data-look=pop] .carousel-arrow{background:#ffda69;border:2px solid #40235f;box-shadow:3px 4px #40235f}
+body[data-look=pop] .price{background:#ffe9a7;color:#412269;transform:rotate(3deg)}
+@media(max-width:560px){body[data-look] .brand{gap:9px;font-size:20px}.brand .mark{zoom:.8}.links{gap:8px}.links a{font-size:12px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Към съдържанието</a>
 <header>
 <nav>
-<a href="/" class="brand"><span class="mark" aria-hidden="true">▱</span>eSpravki.bg</a>
+<a href="/" class="brand"><span class="mark" aria-hidden="true"></span><span class="word">eSpravki<b>.bg</b></span></a>
 <div class="links"><a href="/">⌂ Начало</a><a href="#about">За нас</a></div>
 </nav>
 </header>
@@ -394,15 +433,15 @@ function serviceGuide(x,i){
  const back=btn('← Назад','back'),next=btn('Напред →','forward');
  const property=x.id==='property';
  const frames=property?[
- ['Отворете картата на КАИС','Намери идентификатор на имот на картата ↗','За земя изберете парцела и запишете номера му. Следва пример за апартамент.','/assets/registry-hero.webp'],
- ['Изберете сградата','Сграда','Натиснете върху очертанието на сградата.','/samples/guide/building.webp'],
- ['Изберете етажа','Етаж 1','В информацията за сградата изберете етажа на апартамента.','/samples/guide/floor.webp'],
- ['Намерете апартамента','СОС 00000.000.000.0.3','Проверете адреса и запишете целия идентификатор на самостоятелния обект. Номерът тук е примерен.','flat']
+ ['Отворете картата на КАИС','Кадастрална карта ↗','Натиснете посочения бутон. Това е упражнение с примерен парцел.','/assets/registry-aerial.webp'],
+ ['Намерете имота','⌕  Търсене по адрес','Потърсете адреса или приближете картата до имота.','searchmap'],
+ ['Натиснете върху парцела','108','Изберете очертанията на имота. За апартамент изберете сградата, етажа и после самостоятелния обект.','parcel'],
+ ['Запишете идентификатора','00000.000.108','В информацията за имота вземете целия номер, включително точките. Тук е показан пример.','identifier']
  ]:[
  [x.subtitle,'Заяви услуга',i===0?'Подгответе името на областта, за която искате проверка.':'Проверката е за цялата страна. Не избирате отделна област.',i===0?'/assets/bg-regional.webp':'/assets/bg-national.webp'],
  ['За кого е справката?','Лице или фирма','Подгответе само данните за избрания вид проверка.','person']
  ];
- if(property)frames.push(['Върнете се в eSpravki.bg','Заяви услуга','Подгответе идентификатора на имота.','/assets/property-types.webp']);
+ if(property)frames.push(['Върнете се в eSpravki.bg','Заяви услуга','Посочете записания идентификатор при предварителната проверка. След одобрение заявявате справката с кода си.','/assets/property-types.webp']);
  frames.push(['Поискайте одобрение','Свържете се с нас','Ако нямате код, поискайте указания за проверката. Не изпращайте ЕГН или документи по обикновен имейл.','contact'],
  ['Попълнете заявката','Код за одобрена справка','Въведете получения код и имейла, на който искате да получите PDF файла.','form'],
  ['Прегледайте условията','Поръчай и плати · '+money(x.price),'Прочетете условията и потвърдете отметките, ако сте съгласни. В този пример няма плащане.','pay'],
@@ -414,18 +453,24 @@ function serviceGuide(x,i){
   title.textContent=name;hint.textContent=note;scene.replaceChildren();scene.dataset.art=art;
   const target=btn(label,'hit');target.setAttribute('aria-label',label+(last?'':' — следваща стъпка'));
   const line=t=>scene.append(el('span','mockline',t));
-  if(art.startsWith('/')){
+  if(['searchmap','parcel','identifier'].includes(art)){
+   const map=el('div','parcelmap');map.setAttribute('aria-hidden','true');
+   for(const n of [104,105,106,107,108,109,110,111,112])map.append(el('span','',String(n)));scene.append(map);
+   if(art==='identifier')line('Поземлен имот · Идентификатор');
+   target.setAttribute('aria-label',name+' — напред');
+  }else if(art.startsWith('/')){
    const img=el('img');img.src=art;img.alt=name;img.loading='lazy';scene.append(img);
    if(art.endsWith('building.webp')||art.endsWith('floor.webp')){target.className+=' spot';target.textContent='';target.setAttribute('aria-label',label+' — следваща стъпка')}
   }else if(art==='flat'){line('Етаж 1  ·  Списък със самостоятелни обекти');line('Апартамент 1   ·   Апартамент 2');line('Апартамент 3')}
   else if(art==='person'){
-   for(const [name,info] of [['Физическо лице','Три имена и ЕГН'],['Фирма','Наименование и ЕИК']]){
+   for(const [name,info] of [['Физическо лице','ЕГН или три имена'],['Фирма','ЕИК или наименование']]){
     const pick=btn(name,'hit choice');pick.append(el('small','',info));pick.onclick=()=>move(1);scene.append(pick)
    }
   }else if(art==='contact'){line('✉   Предварителна проверка')}
   else if(art==='pay'){line('☑   Основание за заявката');line('☑   Условия и съгласия')}
   else if(art==='pdf'){const img=el('img');img.alt='Извадка от образеца';img.src='/samples/'+(i+1)+'.png';img.loading='lazy';scene.append(img)}
   if(art!=='person'){scene.append(target);target.onclick=()=>{if(last)example(i);else move(1)}}
+  if(property&&art==='/assets/property-types.webp')line('Примерен имот · 00000.000.108');
   if(art==='form'){line('••••••••••••••••');line('Имейл за готовия PDF');line('primer@example.com')}
   back.hidden=step===0;next.textContent=last?'Готово ✓':'Напред →';requestAnimationFrame(sizeStage);
  }
@@ -487,19 +532,28 @@ setActive(0,false);
 if(typeof location!=='undefined'){
  const params=new URLSearchParams(location.search);
  const theme=params.get('design');
+ const style=['mint','pop'].includes(theme)?theme:'atlas';document.body.dataset.look=style;
+ document.querySelector('.brand').href='?design='+style;
+ if(params.get('guide')==='1')requestAnimationFrame(()=>{const d=cardNodes[active].querySelector('details');d.open=true;d.scrollIntoView({block:'center'})});
  const initial=catalog.findIndex(x=>x.id===params.get('service'));if(initial>0)setActive(initial,false);
  if(['lagoon','sunny'].includes(theme))document.getElementById('services-hero').dataset.theme=theme;
 }
 
+const reportData=[{"title": "Справка за лице или фирма", "scope": "Избрана област", "need": [["Физическо лице", "ЕГН или три имена"], ["Фирма", "ЕИК или наименование"]], "note": "Посочете и областта, в която да се извърши проверката.", "records": [[["Дата", "11/03/2024"], ["Тип", "ДОГОВОРНИ ИПОТЕКИ"], ["Вид на акта", "Учредяване на договорна ипотека"], ["Година", "2024"], ["Условие", "—"], ["Материален интерес", "70000.00 BGN / 35790.43 EUR"], ["Свързани актове", "—"], ["Страни", "Кредитор - ЕИК ********* ПРИМЕРНА БАНКА АД\nИпотекарен длъжник - ЕГН ********** ИВАН ПЕТРОВ ПРИМЕРОВ"], ["Имот и адрес", "Самостоятелен обект в сграда, площ по док. - 67,00 кв. м., обл. ЯМБОЛ, общ. ЯМБОЛ, гр. Ямбол, ул. Примерна № 10, вх. А, ет. 2, ап. 4."], ["Идентификатор", "00000.000.000.0.0"]], [["Дата", "07/06/2022"], ["Тип", "ПРЕХВЪРЛЯНИЯ"], ["Вид на акта", "Придобиване чрез покупко-продажба"], ["Година", "2022"], ["Условие", "—"], ["Материален интерес", "91390.00 BGN / 46726.97 EUR"], ["Свързани актове", "—"], ["Страни", "Купувач - ЕГН ********** ИВАН ПЕТРОВ ПРИМЕРОВ\nПродавач - ЕГН ********** ДРУГО ПРИМЕРНО ЛИЦЕ"], ["Имот и адрес", "Самостоятелен обект в сграда, площ по док. - 67,00 кв. м., обл. ЯМБОЛ, общ. ЯМБОЛ, гр. Ямбол, ул. Примерна № 10, вх. А, ет. 2, ап. 4."], ["Идентификатор", "00000.000.000.0.0"]]]}, {"title": "Справка за лице или фирма", "scope": "Всички области", "need": [["Физическо лице", "ЕГН или три имена"], ["Фирма", "ЕИК или наименование"]], "note": "Проверката обхваща всички служби по вписванията.", "records": [[["Дата", "21/12/2023"], ["Тип", "ПРЕХВЪРЛЯНИЯ"], ["Вид на акта", "Покупко-продажба на недвижим имот с н.а."], ["Година", "2023"], ["Условие", "—"], ["Материален интерес", "100000.00 BGN / 51129.19 EUR"], ["Свързани актове", "—"], ["Страни", "Купувач - ЕИК ********* „ПРИМЕР ИМОТИ“ ЕООД\nПродавач - ЕГН ********** ПРИМЕРНО ЛИЦЕ"], ["Имот и адрес", "Самостоятелен обект в сграда, площ по док. - 67,00 кв. м., обл. ЯМБОЛ, общ. ЯМБОЛ, гр. Ямбол, ул. Примерна № 10, вх. А, ет. 2, ап. 4."], ["Идентификатор", "00000.000.000.0.0"]], [["Дата", "16/07/2021"], ["Тип", "ДОГОВОРНИ ИПОТЕКИ"], ["Вид на акта", "Учредяване на договорна ипотека"], ["Година", "2021"], ["Условие", "—"], ["Материален интерес", "50000.00 BGN / 25564.59 EUR"], ["Свързани актове", "—"], ["Страни", "Кредитор - ЕИК ********* ПРИМЕРНА БАНКА АД\nИпотекарен длъжник - ЕИК ********* „ПРИМЕР ИМОТИ“ ЕООД"], ["Имот и адрес", "Поземлен имот, площ по док. - 5000 кв. м., обл. ЯМБОЛ, общ. ЕЛХОВО, гр. Елхово, местност Примерна."], ["Идентификатор", "00000.000.001"]]]}, {"title": "Справка за имот", "scope": "Идентификатор на имота", "need": [["Кадастрален идентификатор", "За апартамент посочете номера на самостоятелния обект."]], "note": "", "records": [[["Дата", "25/01/2024"], ["Тип", "ОТБЕЛЯЗВАНИЯ"], ["Вид на акта", "Заличаване на договорна ипотека"], ["Година", "2024"], ["Условие", "—"], ["Материален интерес", "90000.00 BGN / 46016.27 EUR"], ["Свързани актове", "Тип на отношението: Заличаване на, тип на акта: Учредяване на договорна ипотека, дата на акта: 16.07.2021 г."], ["Страни", "Кредитор - ЕИК ********* ПРИМЕРНА БАНКА АД\nИпотекарен длъжник - ЕГН ********** ИВАН ПЕТРОВ ПРИМЕРОВ"]], [["Дата", "16/07/2021"], ["Тип", "ДОГОВОРНИ ИПОТЕКИ"], ["Вид на акта", "Учредяване на договорна ипотека"], ["Година", "2021"], ["Условие", "—"], ["Материален интерес", "90000.00 BGN / 46016.27 EUR"], ["Свързани актове", "Тип на отношението: Заличаване на, тип на акта: Заличаване на договорна ипотека, дата на акта: 25.01.2024 г."], ["Страни", "Кредитор - ЕИК ********* ПРИМЕРНА БАНКА АД\nИпотекарен длъжник - ЕГН ********** ИВАН ПЕТРОВ ПРИМЕРОВ"]], [["Дата", "16/07/2021"], ["Тип", "ПРЕХВЪРЛЯНИЯ"], ["Вид на акта", "Покупко-продажба на недвижим имот с н.а."], ["Година", "2021"], ["Условие", "—"], ["Материален интерес", "100000.00 BGN / 51129.19 EUR"], ["Свързани актове", "—"], ["Страни", "Продавач - ЕГН ********** ПРИМЕРНО ЛИЦЕ\nКупувач - ЕГН ********** ИВАН ПЕТРОВ ПРИМЕРОВ"]]]}];
 function example(i){
  content.replaceChildren();
- const title=el('h2','','Примерна справка');title.id='modal-title';
- const img=el('img','preview');img.alt=samples[i].alt;img.src=samples[i].src;img.width=samples[i].w;img.height=samples[i].h;img.decoding='async';img.loading='lazy';
- const full=el('a','','Отвори PDF образеца');full.href='/samples/'+(i+1)+'.pdf';full.target='_blank';full.rel='noopener';
- content.append(title,img,el('p','','Демонстрационен образец с измислени данни.'),full);
- openModal();
+ const r=reportData[i],title=el('h2','',r.title);title.id='modal-title';
+ const full=el('a','','Отвори целия PDF ↗');full.href='/samples/'+(i+1)+'.pdf';full.target='_blank';full.rel='noopener';
+ const sheet=el('section','sheet');
+ sheet.append(el('strong','scope',r.scope),el('h3','','Какво предоставяте'));
+ for(const [label,value] of r.need){const item=el('div','need');item.append(el('span','',label),el('b','',value));sheet.append(item)}
+ if(r.note)sheet.append(el('p','',r.note));
+ sheet.append(el('h3','','Какво получавате'),el('p','','Справка за вписвания, отбелязвания и заличавания за периода 01.01.1995 – 30.12.2026 г.'),el('p','','Пример с измислени данни.'));
+ if(i===2)sheet.append(el('p','','00000.000.000.0.0 · Самостоятелен обект, 67 кв. м, гр. Ямбол, ул. Примерна № 10, вх. А, ет. 2, ап. 4'));
+ r.records.forEach((rows,n)=>{sheet.append(el('h4','','Запис № '+(n+1)+' · Служба по вписванията – '+(i===1&&n?'Елхово':'Ямбол')));
+ for(const [label,value] of rows){const row=el('div','report-row');row.append(el('span','',label),el('b','',value));sheet.append(row)}});
+ content.append(title,full,sheet);openModal();modal.scrollTop=0;
 }
-
 let ready=false;
 const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
 function order(i){
