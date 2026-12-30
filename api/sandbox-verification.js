@@ -19,6 +19,6 @@ export async function handler(req,env=process.env,makeClient=createClient){
    return res({sandboxReachable:true,testPaymentVerified:true,amountEUR:(s.amount_total/100).toFixed(2),currency:'EUR',checkout:true,paymentIntent:true,charge:true,readOnly:true});
   }
   return res({sandboxReachable:true,testPaymentVerified:false,readOnly:true});
- }catch{return res({error:'Sandbox read check failed'},503)}
+ }catch(e){const kind=['StripeAuthenticationError','StripePermissionError','StripeInvalidRequestError','StripeConnectionError','StripeRateLimitError','StripeAPIError'].includes(e?.type)?e.type:'Unavailable';return res({error:'Sandbox read check failed',kind},503)}
 }
 export default {fetch:req=>handler(req)};
