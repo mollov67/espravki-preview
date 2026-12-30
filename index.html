@@ -276,12 +276,16 @@ header{background:#fff;border-bottom:1px solid #d5e7f2}
 .card:not([data-position="active"]) .card-details .head{visibility:hidden}
 @media(min-width:681px){#prev-service{left:-15px}#next-service{right:-15px}}
 
-.guide{display:grid;grid-template-columns: minmax(160px,35%) 1fr;align-items:center;gap:clamp(16px,3vw,34px);max-width:820px;margin:26px auto;padding:16px;background:white;border-radius:20px;box-shadow:0 6px 26px #1c507117;text-align:left}
-.guide-cover{aspect-ratio:16/9;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(120deg,#0d3a6277,#079aa666),url('/assets/registry-aerial.webp') center/cover;color:white}
-.guide-cover span{font-size:clamp(20px,3vw,28px);font-weight:800;letter-spacing:-.7px}
-.guide h2{color:#14395b;font-size:clamp(19px,2.4vw,25px);line-height:1.2;margin:5px 0 9px}
-.guide p{color:#43617a;font-size:15px;margin:0}.guide small{font-size:13px;font-weight:700;color:#07668b}
-@media(max-width:850px){.guide{margin:18px 14px}}@media(max-width:560px){.guide{grid-template-columns:1fr;gap:12px;padding:14px}.guide p{font-size:14px}}
+.service-guide{display:grid;grid-template-columns:clamp(112px,12vw,166px) 1fr;align-items:center;gap:16px;padding:12px;margin:16px 0 0;background:#eff7fd;border:1px solid #d5e7f5;border-radius:14px;text-align:left}
+.service-guide figure,.service-guide video{margin:0;width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:linear-gradient(130deg,#d2efff,#c4dafa);display:grid;place-items:center}
+.service-guide img{display:block;width:100%;height:100%;object-fit:contain;max-height:92px}
+[data-service="property"] .service-guide img{object-fit:cover}
+[data-service="national"] .service-guide figure{background:linear-gradient(140deg,#d2f7f2,#c7e5ff)}
+.service-guide small{display:block;color:#126890;font-weight:700;font-size:12px;line-height:1.35}
+.service-guide h3{margin:4px 0;color:#133b5e;font-size:17px;line-height:1.22}
+.service-guide p{margin:0;color:#37536c;font-size:13px;line-height:1.4}
+@media(max-width:850px){.service-guide{grid-template-columns:90px 1fr;gap:10px;padding:10px}.service-guide h3{font-size:15px}}
+@media(max-width:560px){.service-guide{grid-template-columns:74px 1fr;align-items:start}.service-guide p{grid-column:1/-1}.service-guide div{display:contents}.service-guide figure{grid-row:1/3;align-self:center}.service-guide h3,.service-guide small{grid-column:2;margin:0}.service-guide video{grid-column:1/-1}.service-guide:has(video){display:flex;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -314,12 +318,7 @@ header{background:#fff;border-bottom:1px solid #d5e7f2}
 </ol>
 </section>
 <div id="result" aria-live="polite"></div>
-<section class="guide" aria-labelledby="guide-title">
-<div class="guide-cover" aria-hidden="true"><span>eSpravki.bg</span></div>
-<div><small>Видеоръководство · Очаквайте скоро</small>
-<h2 id="guide-title">Как да използвате eSpravki.bg</h2>
-<p>Как да изберете справка, да попълните заявката и да платите, за да получите документа по имейл.</p></div>
-</section>
+
 <noscript><p class="note">За преглед на услугите е необходим JavaScript. За въпроси: elhovodocs@gmail.com</p></noscript>
 </main>
 <footer class="legal" id="about">
@@ -355,6 +354,7 @@ const serviceLabel=x=>x.subtitle?x.title+' — '+x.subtitle:x.title;
 function setActive(index,announce=true){
  active=(index+catalog.length)%catalog.length;
  cardNodes.forEach((card,i)=>{
+  if(i!==active)card.querySelectorAll('video').forEach(v=>v.pause());
   const rel=(i-active+catalog.length)%catalog.length;
   card.dataset.position=rel===0?'active':rel===1?'next':'prev';
   card.setAttribute('aria-current',i===active?'true':'false');
@@ -368,6 +368,23 @@ function setActive(index,announce=true){
 function sizeStage(){
  const heights=cardNodes.map(card=>Math.ceil(card.querySelector('.card-details').scrollHeight+2));
  if(heights.length)carousel.style.setProperty('--stage-height',Math.max(322,heights[active],...heights.map((h,i)=>i===active?h:Math.ceil(h*.78)+42))+8+'px');
+}
+const guides={
+ regional:{title:'Справка в избрана област',text:'Как да изберете област, да подадете заявка за лице или фирма и да разчетете вписванията в справката.',src:''},
+ national:{title:'Справка за всички области',text:'Как да заявите проверка за лице или фирма в цялата страна и да прегледате резултатите по служби по вписванията.',src:''},
+ property:{title:'Справка за конкретен имот',text:'Как да намерите идентификатора в КАИС, да подадете заявката и да разчетете вписаните актове за имота.',src:''}
+};
+function serviceGuide(x,visual){
+ const g=guides[x.id],section=el('section','service-guide'),copy=el('div');
+ section.setAttribute('aria-label','Видеоръководство — '+g.title);
+ if(g.src){
+  const player=el('video');player.controls=true;player.preload='none';player.playsInline=true;player.poster=visual.src;player.src=g.src;
+  player.setAttribute('aria-label',g.title);section.append(player);
+ }else{
+  const frame=el('figure'),cover=el('img');cover.src=visual.src;cover.alt='';frame.append(cover);section.append(frame);
+ }
+ copy.append(el('small','',g.src?'Видеоръководство':'Видеоръководство · Очаквайте скоро'),el('h3','',g.title),el('p','',g.text));
+ section.append(copy);return section;
 }
 catalog.forEach((x,i)=>{
  const article=el('article','card');
@@ -397,7 +414,7 @@ catalog.forEach((x,i)=>{
    kais.onclick=e=>{if(i!==active||Date.now()<suppressClickUntil)e.preventDefault()};
    head.append(kais);
  }
- body.append(actions);
+ body.append(actions,serviceGuide(x,visual));
  const summary=el('div','side-summary');summary.setAttribute('aria-hidden','true');const mini=el('img','side-visual');mini.src=visual.src;mini.alt='';mini.width=660;mini.height=392;summary.append(el('strong','',heading),mini);if(x.subtitle)summary.append(el('small','',x.subtitle));summary.append(el('b','',money(x.price)));
  article.append(body,summary);article.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil&&i!==active)setActive(i)});
  cards.append(article);cardNodes.push(article);
@@ -411,6 +428,7 @@ cards.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerTy
 cards.addEventListener('pointerup',e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){suppressClickUntil=Date.now()+350;setActive(active+(dx<0?1:-1))}});
 cards.addEventListener('pointercancel',()=>{start=null;});
 window.addEventListener('resize',sizeStage);
+if(typeof ResizeObserver!=='undefined'){const measure=new ResizeObserver(sizeStage);cardNodes.forEach(c=>measure.observe(c.querySelector('.card-details')));}
 if(document.fonts?.ready)document.fonts.ready.then(sizeStage);
 setActive(0,false);
 
