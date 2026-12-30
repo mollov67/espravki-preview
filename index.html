@@ -92,6 +92,116 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .legal .admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #41688e;border-radius:8px;color:#d5e7fb;text-decoration:none;font-weight:600;background:#102441}
 .legal .admin-entry:hover,.legal .admin-entry:focus-visible{background:#193a5e;outline:2px solid #83c3ff;outline-offset:2px}
+/* Original eSpravki carousel design. Checkout and availability logic unchanged. */
+:root{--ink:#07182c;--navy:#071a34;--sky:#5ce2ff;--muted:#a9c5e0;--card-width: min(516px,48vw)}
+body{background:#07162e;color:#eef6ff;font:16px/1.45 Arial,sans-serif}
+header{background:#07162eeb;border-bottom:1px solid #ffffff14}
+nav{max-width:1240px;padding:17px 30px}
+.brand{font-size:29px;letter-spacing:-.7px;gap:8px}.mark{font-size:35px;color:#5ce2ff}
+.links{gap:26px}.links a{color:#d5e6f4;text-decoration:none}.links a:hover{text-decoration:underline}
+main{max-width:none;padding:0;position:relative;overflow:hidden}
+.hero{isolation:isolate;position:relative;padding:46px 24px 23px;min-height:640px;display:flex;flex-direction:column;align-items:center;background:#091c39;background-image:linear-gradient(180deg,#07172f35 0%,#081d3b20 52%,#07162e 100%),linear-gradient(90deg,#06183130,#071d3b38,#07183140),url('/assets/registry-hero.webp');background-repeat:no-repeat;background-size:cover;background-position:center}
+.hero::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 34%,#234b8c5c,transparent 58%),radial-gradient(ellipse at 10% 75%,#10436640,transparent 45%);pointer-events:none}
+.hero-heading{text-align:center;margin:0 auto 23px;max-width:780px}
+.hero-heading h1{font-size:clamp(31px,4vw,47px);letter-spacing:-1.55px;line-height:1.13;margin:0 0 9px;color:#fff;font-weight:760;text-wrap:balance}
+.hero-heading p{margin:0;color:#a8c9e6;font-size:16px;line-height:1.5}
+.test{justify-content:center;text-align:center;color:#c3d6e9;font-size:12px;min-height:18px;margin:12px 0 0}
+.carousel{width:min(1120px,100%);margin:0 auto;position:relative}
+.cards{width:100%;position:relative;display:block;height:var(--stage-height,390px);min-height:320px;perspective:1600px;touch-action:pan-y;user-select:none;transition:height .25s ease}
+.card{width:var(--card-width);position:absolute;left:50%;top:0;transform-origin:center center;transform:translateX(-50%);border:1px solid #c5dbed;border-radius:22px;padding:0;color:#112745;display:flex;flex-direction:column;min-height:0;background:#fbfdff;box-shadow:0 22px 65px #01081787,0 1px 1px #fff3;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease,filter .32s ease,background .32s ease;overflow:hidden;will-change:transform}
+.card[data-position="active"]{transform:translateX(-50%);z-index:4;filter:none;border-color:#dbf1ff;opacity:1;cursor:default}
+.card[data-position="prev"]{transform:translateX(-113%) translateY(28px) scale(.83);z-index:2;filter:saturate(.76);opacity:.88;cursor:pointer;background:linear-gradient(140deg,#dceaf5,#a9c7de)}
+.card[data-position="next"]{transform:translateX(13%) translateY(28px) scale(.83);z-index:2;filter:saturate(.76);opacity:.88;cursor:pointer;background:linear-gradient(220deg,#dceaf5,#a9c7de)}
+.card-details{padding:24px 25px 22px;display:flex;flex-direction:column;flex:1}
+.card:not([data-position="active"]){min-height:100%}
+.card:not([data-position="active"]) .card-details{visibility:hidden}
+.card[data-position="active"] .side-preview{visibility:hidden;opacity:0}
+.side-preview{position:absolute;inset:26px auto 26px 26px;width:42%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;visibility:visible;opacity:1;color:#122c4a;transition:opacity .24s;pointer-events:none}
+.card[data-position="next"] .side-preview{left:auto;right:26px;text-align:right;align-items:flex-end}
+.side-preview .side-icon{font-size:36px;line-height:1;background:#ffffff8a;border-radius:17px;width:62px;height:62px;display:grid;place-items:center}
+.side-preview strong{font-size:23px;line-height:1.15;letter-spacing:-.5px}
+.side-preview small{font-size:14px;color:#365472}
+.side-preview .side-price{font-size:24px;font-weight:800;letter-spacing:-.7px;color:#174e83;margin-top:8px}
+.side-preview .side-hint{font-size:12px;color:#34516b;border-top:1px solid #809eb9;padding-top:12px;margin-top:8px;line-height:1.3}
+.head{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;min-height:68px;align-items:center;margin-bottom:12px}
+.symbol{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:#e6f1fc;font-size:26px;color:#1768b7}
+.head h2{font-size:22px;line-height:1.13;letter-spacing:-.65px;color:#10294a}
+.head small{font-size:14px;color:#50708c;margin-top:5px;font-weight:600;letter-spacing:0}
+.price{font-size:22px;letter-spacing:-.6px;border-radius:12px;padding:9px 10px;background:#e5f1fd;color:#0a4b95;align-self:start;margin-top:3px}
+.listtitle{background:none;color:#28445f;margin:6px 0 8px;padding:0;font-size:13px;font-weight:750;border-radius:0}
+.acts{columns:2;column-gap:14px;font-size:12.5px;line-height:1.45;margin:0 0 20px;list-style:none;padding:0;flex:1}
+.acts li{margin:4px 0;gap:6px;color:#253f59}
+.acts li::before{content:'✓';background:#e2f5ee;color:#177850;font-size:11px;width:15px;height:15px;line-height:15px;font-weight:bold}
+.actions{grid-template-columns:1fr 1.3fr;gap:10px;margin-top:auto;border-top:1px solid #e4edf4;padding-top:16px}
+.actions button{min-height:47px;font-size:14px;border-radius:11px;transition:background .18s,box-shadow .18s}
+.example{background:#fff;border:1.5px solid #8aacca;color:#174c80}
+.example:hover{background:#edf5ff;border-color:#3a83c5}
+.primary{background:#0878cd;border:1px solid #0878cd;color:white;box-shadow:0 4px 13px #0566be22}
+.primary:hover{background:#0668b6;border-color:#0668b6}
+.carousel-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:17px auto 0}
+.carousel-arrow{min-width:50px;width:50px;height:50px;min-height:50px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #c8eaff55;background:#153952c4;color:#fff;font-size:29px;line-height:1;box-shadow:0 7px 22px #020e254d;transition:background .2s,transform .2s}
+.carousel-arrow:hover{background:#225e88;transform:scale(1.05)}
+.carousel-arrow:active{transform:scale(.97)}
+.carousel-dots{display:flex;align-items:center;gap:2px}
+.carousel-dot{width:36px;min-width:36px;min-height:44px;background:transparent;padding:0;display:grid;place-items:center;border-radius:10px}
+.carousel-dot::before{content:'';display:block;width:8px;height:8px;border-radius:10px;background:#7293b6;transition:width .2s,background .2s}
+.carousel-dot[aria-current="true"]::before{width:22px;background:#85e6ff;box-shadow:0 0 12px #58c4fd74}
+.carousel-dot:hover::before{background:#d7f0ff}
+.note{text-align:center;margin:8px auto 20px;color:#c2d6e9;font-size:13px}
+.process{border-top:1px solid #9edbff38;max-width:min(760px,calc(100% - 32px));margin:0 auto;justify-content:center;gap:22px;padding:20px 4px 0;color:#c9e0f2;font-size:15px}
+.process .arrow{color:#69d7f1}
+#result:not(:empty){width:min(740px,calc(100% - 32px));margin:15px auto;padding:12px;background:#15314e;border-radius:10px}
+.legal{margin:18px auto 0;border-top:1px solid #254266;padding:24px;color:#b1c8e1;font-size:13px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1100px){
+ .hero{padding-top:48px}
+ .carousel-nav{margin-top:22px}
+}
+@media(max-width:850px){
+ :root{--card-width:min(480px,65vw)}
+ main{max-width:none;padding:0}
+ nav{padding:13px 15px}.brand{font-size:23px}.mark{font-size:29px}.links{gap:13px}
+ .hero{padding:29px 10px 24px;min-height:0;background-position:center}
+ .hero-heading h1{font-size:34px;letter-spacing:-1px}
+ .hero-heading{margin-bottom:20px}
+ .head h2{font-size:20px}
+ .card-details{padding:18px 20px}
+ .actions button{min-height:46px}
+ .legal{margin-top:20px}
+}
+@media(max-width:560px){
+ :root{--card-width:calc(100% - 28px)}
+ nav{padding:12px 12px;flex-wrap:nowrap}.brand{font-size:22px}.mark{font-size:27px}.links{gap:12px}.links a{font-size:13px}
+ .hero{padding:25px 7px 18px;background-position:center,center,18% center}
+ .hero-heading{padding:0 13px;margin-bottom:16px}
+ .hero-heading h1{font-size:29px;font-weight:740;letter-spacing:-.8px;line-height:1.16}
+ .hero-heading p{font-size:14px}
+ .test{font-size:12px;margin-top:8px}
+ .cards{min-height:322px}
+ .card{border-radius:18px}
+ .card[data-position="prev"]{transform:translateX(-70%) translateY(18px) scale(.86)}
+ .card[data-position="next"]{transform:translateX(-30%) translateY(18px) scale(.86)}
+ .card-details{padding:16px 14px 14px}
+ .head{grid-template-columns:36px minmax(0,1fr) auto;gap:7px;min-height:49px;margin-bottom:8px}
+ .symbol{width:36px;height:36px;border-radius:10px;font-size:21px}
+ .head h2{font-size:17px;letter-spacing:-.4px}
+ .head small{font-size:12px;margin-top:4px}
+ .price{font-size:17px;padding:7px 8px;border-radius:8px}
+ .listtitle{font-size:12px;margin:6px 0 5px}
+ .acts{font-size:11.5px;line-height:1.35;column-gap:8px;margin-bottom:10px}
+ .acts li{margin:4px 0;gap:4px}
+ .acts li::before{font-size:10px;width:13px;height:13px;line-height:13px}
+ .actions{gap:8px;padding-top:11px}
+ .actions button{min-height:44px;font-size:13px;padding:8px}
+ .side-preview{visibility:hidden}
+ .carousel-nav{margin-top:13px;gap:14px}
+ .carousel-arrow{width:46px;min-width:46px;height:46px;min-height:46px;font-size:26px}
+ .note{font-size:12px;margin:6px auto 14px}
+ .process{font-size:12px;gap:8px;padding:13px 0 0}
+ .legal{margin-top:10px;padding:20px 15px}
+}
+@media(prefers-reduced-motion:reduce){.card,.cards,.carousel-arrow,.carousel-dot::before{transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -103,8 +213,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 </nav>
 </header>
 <main id="main">
+<section class="hero" aria-labelledby="services-title">
+<div class="hero-heading">
+<h1 id="services-title">Справки от регистрите, онлайн</h1>
+<p>Изберете услугата, която Ви е необходима.</p>
 <div class="test"><span id="availability" role="status" aria-live="polite">Проверяваме наличността на услугите…</span></div>
+</div>
+<section class="carousel" id="service-carousel" aria-label="Изберете справка" aria-roledescription="въртележка">
 <div class="cards" id="cards"></div>
+<div class="carousel-nav">
+<button class="carousel-arrow" id="prev-service" type="button" aria-label="Предишна услуга">‹</button>
+<div class="carousel-dots" id="carousel-dots" role="group" aria-label="Избор на услуга"></div>
+<button class="carousel-arrow" id="next-service" type="button" aria-label="Следваща услуга">›</button>
+</div>
+<p class="sr-only" id="selected-service" aria-live="polite"></p>
+</section>
 <p class="note">Крайни цени с включени такси</p>
 <ol class="process">
 <li>▤ Заявка</li>
@@ -113,6 +236,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 <li class="arrow" aria-hidden="true">→</li>
 <li>✉ Получаване по имейл</li>
 </ol>
+</section>
 <div id="result" aria-live="polite"></div>
 <noscript><p class="note">За преглед на услугите е необходим JavaScript. За въпроси: elhovodocs@gmail.com</p></noscript>
 </main>
@@ -140,20 +264,63 @@ function openModal(){lastFocus=document.activeElement;modal.showModal();const ti
 document.getElementById('modal-close').onclick=()=>modal.close();
 modal.addEventListener('close',()=>{if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus()});
 const cards=document.getElementById('cards');
+const cardNodes=[], indicators=[];
+let active=0, suppressClickUntil=0;
+const carousel=document.getElementById('service-carousel');
+const dotGroup=document.getElementById('carousel-dots');
+const status=document.getElementById('selected-service');
+const serviceLabel=x=>x.subtitle?x.title+' — '+x.subtitle:x.title;
+function setActive(index,announce=true){
+ active=(index+catalog.length)%catalog.length;
+ cardNodes.forEach((card,i)=>{
+  const rel=(i-active+catalog.length)%catalog.length;
+  card.dataset.position=rel===0?'active':rel===1?'next':'prev';
+  card.setAttribute('aria-hidden',i===active?'false':'true');
+  card.querySelectorAll('button').forEach(b=>{b.disabled=i!==active;b.tabIndex=i===active?0:-1;});
+  indicators[i].setAttribute('aria-current',i===active?'true':'false');
+ });
+ if(announce)status.textContent=serviceLabel(catalog[active])+', '+money(catalog[active].price);
+ requestAnimationFrame(sizeStage);
+}
+function sizeStage(){
+ const card=cardNodes[active];
+ if(card){const body=card.querySelector('.card-details');const h=Math.ceil(body.scrollHeight+2);
+ cards.style.setProperty('--stage-height',Math.max(322,h)+'px');}
+}
 catalog.forEach((x,i)=>{
  const article=el('article','card');
+ article.dataset.service=x.id;
+ article.setAttribute('aria-label',serviceLabel(x));
+ const body=el('div','card-details');
  const head=el('div','head');
  const symbol=el('span','symbol',x.icon);symbol.setAttribute('aria-hidden','true');
  const h2=el('h2','',x.title);if(x.subtitle)h2.append(el('small','',x.subtitle));
  head.append(symbol,h2,el('span','price',money(x.price)));
  const list=el('ul','acts');acts.forEach(a=>list.append(el('li','',a)));
  const actions=el('div','actions');
- const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>example(i);
- const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>order(i);
+ const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>{if(i===active&&Date.now()>=suppressClickUntil)example(i)};
+ const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>{if(i===active&&Date.now()>=suppressClickUntil)order(i)};
  actions.append(exampleBtn,orderBtn);
- article.append(head,el('div','listtitle','Какво може да съдържа справката?'),list,actions);
- cards.append(article);
+ body.append(head,el('div','listtitle','Какво може да съдържа справката?'),list,actions);
+ const side=el('div','side-preview');side.setAttribute('aria-hidden','true');
+ side.append(el('span','side-icon',x.icon),el('strong','',x.id==='property'?'Справка за имот':'Лице / фирма'));
+ if(x.subtitle)side.append(el('small','',x.subtitle));
+ side.append(el('span','side-price',money(x.price)),el('span','side-hint','Избери услугата'));
+ article.append(body,side);article.addEventListener('click',()=>{if(Date.now()>=suppressClickUntil&&i!==active)setActive(i)});
+ cards.append(article);cardNodes.push(article);
+ const dot=el('button','carousel-dot');dot.type='button';dot.setAttribute('aria-label','Покажи '+serviceLabel(x));dot.onclick=()=>setActive(i);dotGroup.append(dot);indicators.push(dot);
 });
+document.getElementById('prev-service').onclick=()=>setActive(active-1);
+document.getElementById('next-service').onclick=()=>setActive(active+1);
+carousel.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setActive(active+(e.key==='ArrowRight'?1:-1));if(!carousel.contains(document.activeElement)||document.activeElement.disabled)document.getElementById('next-service').focus()}});
+let start=null;
+cards.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){start={x:e.clientX,y:e.clientY,id:e.pointerId}}});
+cards.addEventListener('pointerup',e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){suppressClickUntil=Date.now()+350;setActive(active+(dx<0?1:-1))}});
+cards.addEventListener('pointercancel',()=>{start=null;});
+window.addEventListener('resize',sizeStage);
+if(document.fonts?.ready)document.fonts.ready.then(sizeStage);
+setActive(0,false);
+
 function example(i){
  content.replaceChildren();
  const title=el('h2','','Примерна справка');title.id='modal-title';
