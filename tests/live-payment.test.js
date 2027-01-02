@@ -13,6 +13,8 @@ assert.equal(calls,0);
 const p=sessionParams({...order,amount:1});assert.equal(p.line_items[0].price_data.unit_amount,500);assert.equal(p.success_url.startsWith('https://www.espravki.bg/'),true);assert.equal(p.cancel_url.startsWith('https://www.espravki.bg/'),true);assert.deepEqual(Object.keys(p.metadata).sort(),['order_id','purpose']);assert.throws(()=>sessionParams({...order,ack:false}));
 assert.equal((await createLiveSession(order,env,factory)).id,session.id);assert.equal(calls,1);
 await assert.rejects(createLiveSession(order,env,()=>({checkout:{sessions:{create:async()=>({...session,livemode:false})}}})));
+assert.equal(sessionParams({...order,service:'national',amount:500}).line_items[0].price_data.unit_amount,500);
+assert.equal(sessionParams({...order,service:'national',amount:900}).line_items[0].price_data.unit_amount,900);
 const event={id:'evt_fixture',livemode:true,type:'checkout.session.completed',data:{object:{livemode:true,id:session.id,metadata:p.metadata,currency:'eur',amount_total:500,payment_status:'paid'}}};
 assert.equal(matchesOrder(eventResult(event),order),true);
 assert.equal(matchesOrder(eventResult(event),{...order,sessionId:'cs_live_Other'}),false);
@@ -23,6 +25,8 @@ assert.equal(eventResult({...event,data:{object:{...event.data.object,amount_tot
 assert.equal(eventResult({...event,data:{object:{...event.data.object,payment_status:'unpaid'}}}),null);
 assert.equal(eventResult({...event,type:'checkout.session.async_payment_failed'}).state,'failed');
 assert.equal(matchesOrder({...eventResult(event),amount:900},order),false);
+assert.equal(matchesOrder({...eventResult(event),amount:900},{...order,service:'national',amount:900}),true);
+assert.equal(matchesOrder({...eventResult(event),amount:900},{...order,service:'national',amount:500}),false);
 assert.throws(()=>verifyLiveWebhook('raw','bad',env,()=>({webhooks:{constructEvent(){throw Error('Invalid signature')}}})));
 assert.equal(verifyLiveWebhook('raw','valid',env,()=>({webhooks:{constructEvent(){return event}}})).state,'paid');
 console.log('PASS: production guard, test key rejection, database isolation guard, server-side prices, consent, live checkout, webhook signature and order matching');

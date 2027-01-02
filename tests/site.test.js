@@ -11,14 +11,14 @@ const robots=readFileSync(new URL('../robots.txt',import.meta.url),'utf8');
 const sitemap=readFileSync(new URL('../sitemap.xml',import.meta.url),'utf8');
 const vercel=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
 const visible=html=>html.replace(/<style[\s\S]*?<\/style>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-const legalTextHash='b1da6bed8e4a05fee38580f5c88c9ea6635610e9343ca5dd42c866df6602d166';
+const legalTextHash='453d672ad7724951effbbef83e337b6304e492d9d0b79acce83a5fe9f8ace70d';
 
 assert.equal(Object.keys(CATALOG).sort().join(','),'national,property,regional');
 assert.equal(CATALOG.regional.amount,500);
-assert.equal(CATALOG.national.amount,900);
+assert.equal(CATALOG.national.amount,500);
 assert.equal(CATALOG.property.amount,2000);
 assert.match(index,/price:5/);
-assert.match(index,/price:9/);
+assert.equal((index.match(/price:5/g)||[]).length,2);
 assert.match(index,/price:20/);
 assert.match(index,/id:'regional'/);
 assert.match(index,/id:'national'/);
@@ -47,7 +47,7 @@ assert.equal(createHash('sha256').update(visible(legal)).digest('hex'),legalText
 assert.equal(legal.includes('90 календарни'),false);
 assert.match(legal,/Проект за преглед/);
 assert.match(legal,/5,00 €/);
-assert.match(legal,/9,00 €/);
+assert.doesNotMatch(legal,/9,00 €/);
 assert.match(legal,/20,00 €/);
 assert.match(legal,/focus-visible/);
 assert.match(legal,/<html lang="bg">/);
@@ -82,4 +82,9 @@ assert.ok(vercel.headers.some(h=>h.source==='/samples/(.*)'));
 assert.ok(vercel.headers.some(h=>h.source==='/favicon.svg'));
 assert.equal(vercel.headers.find(h=>h.source==='/admin.html').headers.find(h=>h.key==='X-Robots-Tag').value,'noindex, nofollow');
 
+assert.match(index,/id="person-order"/);
+assert.match(index,/id="property-order"/);
+assert.match(index,/name="scope" value="1" checked/);
+assert.match(index,/checkout\.stripe\.com/);
+assert.doesNotMatch(index,/finishDemo|Симулирай плащане/);
 console.log('PASS: catalog, prices, legal draft unchanged, accessibility markers, security headers');

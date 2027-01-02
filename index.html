@@ -1,6 +1,5 @@
-<!doctype html>
-<html lang="bg">
-<head>
+<!doctype html><html lang="bg"><head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#061635">
@@ -16,221 +15,409 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>eSpravki.bg — Справки онлайн</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#061635;color:#fff;font:16px/1.45 Arial,sans-serif;min-height:100vh}
-.skip{position:absolute;left:50%;top:-48px;z-index:20;transform:translateX(-50%);background:#fff;color:#061635;padding:10px 14px;border-radius:8px;font-weight:700}
-.skip:focus{top:12px}
-header{border-bottom:1px solid #164477}
-nav{max-width:1220px;margin:auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:30px;font-weight:800;letter-spacing:-1px;color:white;text-decoration:none;display:flex;align-items:center;gap:12px}
-.mark{font-size:38px;color:#00c7f7;line-height:1}
-.links{display:flex;gap:20px;font-weight:600}
-.links a{color:white;text-underline-offset:5px;font-size:15px}
-main{max-width:1220px;margin:auto;padding:55px 24px 0}
-.test{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#a6c8e9;font-size:13px;margin:0 0 15px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{background:#f8faff;color:#0a1730;border:1px solid #8fcaff;border-radius:16px;padding:15px;display:flex;flex-direction:column;box-shadow:0 0 18px #00aaff13}
-.head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:57px}
-.symbol{font-size:28px;color:#006af5;line-height:1}
-.head h2{margin:0;font-size:17px;line-height:1.15;letter-spacing:-.3px}
-.head small{display:block;font-size:13px;font-weight:500;margin-top:3px}
-.price{white-space:nowrap;font-size:17px;font-weight:800;background:#cbe4ff;color:#003bc7;border-radius:8px;padding:6px 9px}
-.listtitle{font-size:13px;background:#dceee4;color:#142e23;font-weight:800;border-radius:8px;padding:5px 8px;margin:8px 0}
-.acts{list-style:none;padding:0;margin:0 0 14px;columns:2;column-gap:13px;font-size:12px;line-height:1.45;flex:1}
-.acts li{break-inside:avoid;display:flex;align-items:baseline;gap:5px;margin:2px 0}
-.acts li::before{content:'✓';font-size:9px;color:white;background:#138b36;border-radius:50%;width:13px;height:13px;text-align:center;line-height:13px;flex-shrink:0}
-.actions{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:auto}
-.button,button{cursor:pointer;font:inherit;font-weight:700;border-radius:10px;border:0;padding:10px 12px;min-height:44px}
-.example{background:white;border:1.5px solid #0756ec;color:#0646d3}
-.primary{background:#078624;color:white;border:1px solid #087321}
-.primary:hover{background:#086b21}
-button:disabled{opacity:.55;cursor:not-allowed}
-.note{text-align:center;margin:26px 0 18px;font-size:16px}
-.process{border-top:2px solid #00c8fa;max-width:950px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:22px;padding:22px 4px;font-size:16px;list-style:none}
-.process .arrow{color:#8edfff}
-.legal{max-width:1200px;margin: min(150px,18vh) auto 0;border-top:1px solid #254266;padding:25px 24px;color:#b1c8e1;font-size:13px}
-.legal a{color:#d5e7fb}
-.legal summary{cursor:pointer;color:#d5e7fb;margin:8px 0}
-.dialog{width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid #aacff1;border-radius:17px;padding:20px;background:#f8faff;color:#14243c}
-.dialog::backdrop{background:#010a21ba}
-.dialog h2{margin:0 44px 12px 0;font-size:23px}
-.close{position:absolute;right:10px;top:10px;background:#e4edf7;color:#0c2348;padding:5px 11px;min-width:44px;min-height:44px}
-.field{display:block;margin:12px 0;font-size:14px;font-weight:600}
-.field input,.field select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #b6cadd;border-radius:9px;font:inherit;background:white;min-height:44px}
-.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:400;margin:12px 0}
-.check input{width:18px;height:18px;flex-shrink:0;margin-top:2px}
-.warn{background:#fff0d9;color:#75480c;padding:10px;border-radius:8px;font-size:13px}
-.full{width:100%;margin-top:10px}
-.preview{width:100%;height:auto;display:block}
-.dialog a{display:inline-flex;align-items:center;min-height:44px;color:#0646d3;font-weight:700}
-.status{background:#e2eefb;padding:12px;border-radius:9px;margin:12px 0;font-size:14px}
-.admin{color:white;background:#061635;border:1px solid #41618a;padding:13px;border-radius:10px;overflow:auto}
-.admin table{border-collapse:collapse;font-size:12px;min-width:500px}
-.admin th,.admin td{padding:7px;border-bottom:1px solid #3c5371;text-align:left}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #00aaff;outline-offset:3px}
-@media(max-width:850px){
- nav{padding:14px 14px;flex-wrap:wrap}
- .brand{font-size:23px;gap:7px}
- .mark{font-size:30px}
- .links{gap:12px}
- .links a{font-size:13px;min-height:44px;display:inline-flex;align-items:center}
- main{max-width:540px;padding:18px 10px 0}
- .cards{grid-template-columns:1fr;gap:10px}
- .card{padding:12px}
- .head{min-height:42px}
- .head h2{font-size:16px}
- .listtitle{margin:5px 0;font-size:12px}
- .acts{font-size:12px;line-height:1.35;margin-bottom:8px}
- .actions{gap:10px}
- .actions button{padding:8px;min-height:44px;font-size:13px}
- .note{margin:15px 0 11px;font-size:13px}
- .process{gap:9px;font-size:13px;justify-content:center;padding:15px 4px}
- .legal{margin-top:65px}
- .test{font-size:12px}
- .price{font-size:15px}
+
+<style>*{box-sizing:border-box}body{margin:0;color:#10294e;font:16px Arial,sans-serif;background:#eff8ff}main{min-height:100svh;background:linear-gradient(transparent 85%,#eff8ff),var(--atlas) top center/100% auto no-repeat;text-align:center;padding:clamp(35px,5vw,93px) 0 28px;overflow:hidden}
+header{margin-bottom:clamp(52px,6.5vw,135px)}strong{font:bold italic clamp(32px,3.3vw,54px) Arial;letter-spacing:-.06em;position:relative}strong span{color:#0064bd}strong:after{content:'';position:absolute;inset:91% 0 -12% 0;background:#ffbc00;clip-path:polygon(0 60%,62% 0,58% 40%,100% 8%,47% 100%,50% 50%)}
+.menu{position:absolute;top:24px;right:4%;display:flex;gap:12px}
+a,button{font:bold 15px Arial;color:#0752a2;background:none;border:0;text-decoration:none;cursor:pointer;padding:9px}a:hover,button:hover{filter:brightness(.76);text-decoration:underline}
+section{grid-template-columns:100%;position:relative;width:min(31vw,450px);margin:auto;display:grid;touch-action:pan-y}
+article{min-width:0;grid-area:1/1;border:1px solid #c1d9ee;border-radius:26px;padding:20px 16px 16px;background:white;box-shadow:0 12px 35px #0f49781a;transition:transform .48s ease,box-shadow .45s;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transform:translateX(calc(var(--dir)*100%)) scale(.92);cursor:pointer}
+article[data-pos="0"]{transform:scale(1.055);z-index:3;box-shadow:0 18px 44px #0b488230;border-color:#76b9ef;cursor:auto}
+.info{position:relative}h2{font-size:clamp(18px,1.35vw,22px);margin:0;letter-spacing:-.04em;padding-right:78px;text-align:left}em{position:absolute;right:0;top:-3px;background:#ffdf72;color:#142d54;font:bold 17px Arial;padding:5px 7px;border-radius:10px}
+img{display:block;width:100%;height:100px;object-fit:contain;margin:12px auto 4px}b,.info a{font-size:17px;color:#0756ac;display:block;padding:0;line-height:24px}.info a{font-size:15px;text-decoration:underline}
+h3{margin:0;background:#edf6ff;padding:8px 4px;font-size:15px;border-radius:9px}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-rows:repeat(8,auto);grid-auto-flow:column;grid-template-columns:1.04fr 1fr;gap:6px 5px;text-align:left;font-size:clamp(13px,1vw,15px);line-height:1.22}
+li{display:flex;gap:4px}li:before{content:'✓';color:#008963;font-weight:bold}
+.pair{display:flex;gap:9px}.pair button,.go{flex:1;background:white;border:1px solid #bad5ec;border-radius:12px;padding:13px 3px}.pair button+button,.go{background:#005bde;color:white;border:0;flex:1.3}
+nav{display:flex;gap:6px;justify-content:center;align-items:center;margin:34px 0 12px}
+.arrow{border-radius:50%;background:white;width:44px;height:44px;box-shadow:0 4px 14px #05416a29;display:grid;place-items:center;margin:0 10px}.arrow:before{content:'';height:10px;width:10px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg);margin-right:4px}.arrow:first-child:before{transform:rotate(-135deg);margin:0 0 0 4px}
+nav button:not(.arrow):before{display:block;content:'';background:#8aaecd;border-radius:9px;width:9px;height:9px}nav button[aria-current=true]:before{width:26px;background:#075ace}main p{font-size:15px;margin:12px}footer{display:flex;justify-content:center;gap:14px;font-weight:bold;font-size:15px}i{font-style:normal;color:#0174d6}
+#about{padding:24px;text-align:center;font-size:14px;color:#375472;background:white;line-height:1.6}#about a{display:inline-block;font-size:14px}
+dialog{max-width:min(440px,94vw);border:none;border-radius:20px;color:inherit;padding:22px;line-height:1.5}dialog::backdrop{background:#072447a8}dialog>button{float:right}dialog img{height:170px}dialog .go{padding:10px 20px}
+body:has(dialog[open]){overflow:hidden}#reader{width:930px;max-width:98vw;height:95dvh;max-height:96dvh;padding:0;background:#dae8f3;overflow:hidden}#reader[open]{display:flex;flex-direction:column}.tools{background:white;display:flex;align-items:center;justify-content:space-between;padding:8px;gap:4px}.tools button{background:#ebf4ff;border-radius:10px;padding:10px 13px}.sheet{overflow:auto;overscroll-behavior:contain;flex:1}.sheet img{aspect-ratio:595/842;width:var(--zoom,100%);height:auto;margin:0 auto 12px;background:white}
+@media(max-width:1110px){section{width:min(82vw,475px)}article{transform:translateX(calc(var(--dir)*91%)) scale(.88)}article[data-pos="0"]{transform:none}ul{font-size:14px}nav{margin-top:16px}header{margin-bottom:40px}}
+@media(max-width:650px){main{background-size:100% 100%,140% auto;background-position:top left;padding-top:34px}header{margin-left:18%;margin-bottom:38px}.menu{position:static;justify-content:center;margin:-22px 0 16px 16%}.menu a{font-size:13px}section{width:89vw}article{padding:15px 11px;gap:8px}article:not([data-pos="0"]){visibility:hidden}ul{font-size:13px;gap:6px}img{height:82px}em{font-size:15px}h3{font-size:14px}footer{gap:7px;font-size:13px}.tools button{padding:10px;font-size:14px}.tools{font-size:13px}}
+@media(max-width:365px){section{width:96vw}ul{font-size:12px}.info a{font-size:13px}}
+@media(prefers-reduced-motion:reduce){article{transition:none}}
+
+.info h2{padding:0;text-align:center;font-size:clamp(23px,2.03vw,30px);letter-spacing:-.04em;line-height:1.16}
+.pair button{flex:1;padding:10px 0}.pair button+button{flex:2.25;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;gap:4px;background:#064fc2}
+.pair em{position:static;font:bold clamp(20px,1.63vw,25px) Arial;white-space:nowrap;letter-spacing:-.035em;background:#ffdd64;padding:7px 10px}
+@media(max-width:1110px){.info h2{font-size:clamp(21px,6.45vw,29px)}}
+@media(max-width:405px){.pair button{font-size:14px}.pair button+button{padding-left:7px}.pair em{font-size:18px;padding:7px}}
+.spravko{position:absolute;left:2.6%;top:1.6vw;width:min(17vw,265px);height:auto;margin:0;mix-blend-mode:normal}
+main{background-size:100% 100%,100% 100%;padding-top:clamp(38px,4.2vw,74px)}
+header{margin-bottom:clamp(55px,6.6vw,120px)}
+@media(max-width:650px){.spravko{width:26vw;top:17px;left:2vw}main{padding-top:30px;background-size:100% 100%,auto 100%;background-position:center}header{margin-bottom:29px}section{width:92vw}.menu{margin-bottom:22px}}
+main{padding-top:clamp(34px,3.8vw,72px);position:relative}
+header{margin-bottom:clamp(44px,4.7vw,80px)}
+section{width:min(36.8vw,550px)}
+article{transform:translateX(calc(var(--dir)*.979*100%)) scale(.7071);padding:0 27px 23px;border:1px solid #a9c5e1;border-radius:26px;gap:12px;box-shadow:0 16px 35px #0f497825;transition:transform .49s cubic-bezier(.22,.68,.26,1),box-shadow .45s}
+article[data-pos="0"]{transform:scale(1);border-color:#2181d5;box-shadow:0 20px 48px #09336135}
+.info h2{margin:0 -27px 12px;border-radius:25px 25px 0 0;background:linear-gradient(112deg,#0b244c,#0b4a8f);color:white;display:flex;align-items:center;justify-content:center;gap:14px;min-height:77px;padding:12px 9px;font-size:clamp(24px,2.1vw,32px);letter-spacing:-.032em}
+h2 span{border-radius:13px;width:42px;height:42px;display:grid;place-items:center;background:linear-gradient(#ffe785,#ffc129);font-size:26px;color:#0b2551;flex-shrink:0}
+.info img{height:104px;margin:0 auto 6px}
+.info b{font-size:22px;letter-spacing:-.02em;color:#075bb9}
+.info .maplink{display:flex;align-items:center;text-align:left;gap:17px;border-radius:16px;border:1px solid #8fc0e2;background:linear-gradient(105deg,#e7f6ff,#f3faff);padding:10px 12px;text-decoration:none;min-height:134px;line-height:1.16;font-size:clamp(18px,1.55vw,24px);color:#063d84;transition:background .2s}
+.info .maplink img{width:44%;margin:0;object-fit:contain;filter:drop-shadow(0 4px 3px #29437720)}
+.maplink small{display:block;color:#1266b5;font-size:14px;margin-top:8px}.info .maplink:hover{background:#d7eeff;filter:none}
+h3{font-size:16px;padding:9px}
+ul{font-size:clamp(14px,1.12vw,17px);gap:7px 6px;line-height:1.13}
+li{gap:7px}li:before{color:#008867}
+nav{margin:16px 0 6px}
+.arrow{position:absolute;top:50%;left:calc(50% + var(--side)*50%);transform:translate(-50%,-50%);margin:0;z-index:6;background:#075ac6;border:4px solid white;color:white;width:54px;height:54px;box-shadow:0 6px 14px #143f723a}
+.arrow:before{width:13px;height:13px}
+.arrow:hover{background:#073a90}
+nav button:not(.arrow){padding:6px}
+main p{margin:5px 0 10px}
+.guide{background:#f1f7fe;border-radius:15px;margin-bottom:13px;padding:10px 4px 13px}
+.guide h4{font-size:16px;margin:0 0 10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr)}
+.steps span{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 9px;font-size:14px;line-height:1.18;font-weight:600}
+.steps svg{width:29px;height:29px;stroke:#0756ac;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.steps span+span:before{content:'→';position:absolute;left:-9px;top:2px;color:#5681aa;font-size:20px}
+.pair button{font-size:17px}.pair em{font-size:23px}
+.pair button+button{padding-left:20px}
+@media(max-width:1110px){section{width:min(75vw,520px)}article{transform:translateX(calc(var(--dir)*96%)) scale(.7071)}.info h2{font-size:27px}.spravko{width:18vw}}
+@media(max-width:650px){section{width:88vw}article{padding:0 12px 12px;gap:9px;border-radius:19px}.info h2{font-size:clamp(17px,5.2vw,26px);gap:8px;margin:0 -12px 10px;min-height:57px;border-radius:18px 18px 0 0}h2 span{font-size:20px;width:31px;height:31px;border-radius:9px}.info img{height:77px}.info b{font-size:18px}.info .maplink{min-height:107px;font-size:16px;gap:10px;padding:6px}.maplink small{font-size:12px}
+h3{font-size:14px;padding:7px 3px}ul{font-size:clamp(12px,3.29vw,15px);gap:6px 3px;padding:0 4px}li{gap:3px}
+.arrow{width:39px;height:39px;border-width:3px;top:33%}.arrow:before{width:9px;height:9px}
+.guide{margin-bottom:10px;padding:9px 2px}.guide h4{font-size:14px;margin-bottom:7px}.steps span{font-size:12px;padding:0 4px}.steps svg{width:24px;height:24px}
+.pair button{font-size:14px}.pair button+button{padding-left:7px}.pair em{font-size:17px;padding:7px 5px}
+main{padding-top:25px}header{margin-bottom:32px}.menu{margin-bottom:12px}nav{margin:10px 0 4px}
 }
-.legal .admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #41688e;border-radius:8px;color:#d5e7fb;text-decoration:none;font-weight:600;background:#102441}
-.legal .admin-entry:hover,.legal .admin-entry:focus-visible{background:#193a5e;outline:2px solid #83c3ff;outline-offset:2px}
+@media(max-width:365px){.pair button{font-size:12px}.pair em{font-size:15px}.steps span{font-size:11px}}
+.arrow:first-of-type:before{transform:rotate(-135deg);margin:0 0 0 5px}
+@media(max-width:650px){.arrow{top:26%;width:36px;height:36px}.info .maplink{margin:0 7px}.guide h4{margin-bottom:9px}}
+.sheet img[hidden]{display:none}
+.sheet img{margin:0 auto}
+.guide h4 button{padding:0;font:inherit;color:#0752a2;text-decoration:underline;text-underline-offset:3px}
+.personal .steps span:nth-child(3):before{content:'или';font-size:11px;top:9px;left:-10px}
+section{position:relative}nav{display:contents}nav button:not(.arrow){display:none}main p{margin-top:24px}.tools button:disabled{opacity:.35} @media(max-width:650px){.arrow{top:25%}} main{padding-top:46px}
+header{margin:0 auto 26px;display:flex;align-items:center;justify-content:center;gap:clamp(22px,3vw,54px);width:min(96%,1390px)}
+.brand{position:relative;padding-left:clamp(125px,12vw,210px);display:flex;align-items:center;height:clamp(145px,12vw,212px)}
+.brand .spravko{width:clamp(207px,18vw,320px);left:0;top:50%;transform:translateY(-53%);max-width:none}
+.brand strong{font-size:clamp(66px,6.6vw,108px);line-height:1;letter-spacing:-.072em;white-space:nowrap;transform:translateY(17%);paint-order:stroke fill; -webkit-text-stroke:.085em white;text-shadow:0 6px 12px #163c6820}
+.brand strong:after{top:94%;bottom:-10%;background:#ffbc00}
+aside{position:relative;max-width:473px;padding:17px 23px;border:1px solid #a2c6e7;background:white;text-align:left;border-radius:22px;font-size:17px;line-height:1.35;box-shadow:0 8px 26px #0e427116}
+aside:before{content:'';position:absolute;left:-11px;top:46%;width:19px;height:19px;background:white;border-left:1px solid #a2c6e7;border-bottom:1px solid #a2c6e7;transform:rotate(45deg)}
+aside b{font-size:20px;letter-spacing:-.025em;line-height:1.15;color:#064792;margin-bottom:6px}
+aside small{display:block;color:#076745;font-size:14px;font-weight:bold;margin-top:7px}
+.menu{top:6px}
+.info h2{font-size:clamp(39px,3.55vw,55px);line-height:.98;letter-spacing:-.043em;padding:16px 5px 18px;gap:18px}
+.info h2 span{width:54px;height:54px;font-size:34px}
+.info h2 div{text-align:left}
+.pair button+button{background:linear-gradient(#f5f7fa,#e5e9ef);border:1px solid #c1ccda;color:#10294e;font-size:19px;font-weight:700}
+.pair em{background:#087852;color:white;padding:9px 14px}
+.pair button+button:hover{filter:none;background:#dce7e5;border-color:#087852}
+@media(max-width:1110px){header{gap:20px}.brand{padding-left:12vw}.brand .spravko{width:18vw}.brand strong{font-size:6.5vw}aside{font-size:15px;max-width:43vw;padding:14px}aside b{font-size:17px}aside small{font-size:13px}}
+@media(max-width:800px){header{flex-direction:column;gap:12px;width:92%;margin-bottom:18px}main{padding-top:23px}.brand{padding-left:23vw;height:min(27vw,140px)}.brand .spravko{width:min(36vw,190px)}.brand strong{font-size:min(12vw,65px)}aside{max-width:520px;width:100%;font-size:14px;padding:12px 15px;line-height:1.28;border-radius:15px}aside:before{left:18%;top:-8px;width:13px;height:13px;transform:rotate(135deg)}aside b{font-size:16px;margin-bottom:4px}aside small{font-size:12px;margin-top:5px}.menu{position:absolute;right:9px;top:1px;margin:0}.menu a{font-size:11px;padding:4px}.info h2{font-size:clamp(27px,8.4vw,41px);gap:13px;padding:11px 3px 13px}.info h2 span{width:38px;height:38px;font-size:23px}.pair button+button{font-size:14px}.pair em{padding:8px 6px}.arrow{top:26%}}
+@media(max-width:365px){.pair button+button{font-size:12px}}
+main{padding-top:10px;background-color:#f1f8fe;background-size:100% 100%,100% auto; background-position:top center}
+header{margin:0 auto 30px;flex-direction:column;gap:0}
+.brand{height:auto;display:flex;flex-direction:column;align-items:center;padding:0;width:100%}
+.brand .spravko{position:relative;display:block;left:auto;top:auto;width:clamp(170px,16vw,280px);transform:none;margin:0 auto -2.95vw}
+.brand strong{font-size:clamp(74px,10.3vw,200px);color:#ab1026;transform:none;line-height:1;letter-spacing:-.07em;text-shadow:0 6px 12px #51110d18;-webkit-text-stroke:.068em white}
+.brand strong span{color:#e63224}.brand strong:after{top:93%;bottom:-6%;background:linear-gradient(100deg,#ffc50f,#ff9613)}
+.explain{color:#142f52;margin:clamp(19px,1.9vw,38px) 0 15px;font-size:clamp(16px,1.35vw,22px);font-weight:600;line-height:1.32;max-width:94%;text-wrap:balance}
+.chooser{background:#ffffffed;border:1px solid #cde2f4;box-shadow:0 8px 26px #173a6011;border-radius:22px;padding:12px 16px}
+h1{font-size:18px;margin:0 0 8px;letter-spacing:-.02em}
+.chooser>div{display:flex;gap:6px;justify-content:center}
+.chooser button{padding:10px 15px;background:#eef5fc;border-radius:12px;font-size:15px;color:#183962}
+.chooser button[aria-pressed=true]{background:#102f57;color:white}
+.guide{background:linear-gradient(135deg,#f1f7fe,#f9fbfe);border:1px solid #dfeaf6;padding:14px 16px 8px;text-align:left}
+.guide h4{display:flex;align-items:center;justify-content:space-between;font-size:20px;margin:0 0 5px}
+.guide h4 button{font-size:14px;text-decoration:none}
+.row{display:flex;align-items:center;gap:12px;color:#314968;font-size:15px;line-height:1.26;padding:9px 0}
+.row+.row{border-top:1px solid #d9e5f2}
+.row b{font-size:16px;line-height:1.25;color:#0b294f;margin-bottom:3px}
+.row svg{flex:none;box-sizing:border-box;stroke:#0c598e;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.7;background:#fff;border:1px solid #cfe0ee;padding:8px;width:42px;height:42px;border-radius:13px}
+article{gap:15px}
+@media(min-width:801px){.arrow{top:44%}}
+@media(max-width:800px){main{padding-top:14px;background-size:100% 100%,auto 100%}
+.brand .spravko{width:min(38vw,180px);margin-bottom:-6vw}.brand strong{font-size:17vw}
+header{margin-bottom:20px}.explain{margin:16px 0 12px;font-size:15px;max-width:100%}.chooser{padding:10px 7px;width:100%;border-radius:16px}.chooser button{padding:9px 4px;flex:1;font-size:13px;line-height:1.15}.chooser>div{gap:4px}h1{font-size:16px}
+.guide{padding:12px 10px 4px}.guide h4{font-size:16px}.guide h4 button{font-size:12px}
+.row{font-size:13px;gap:9px}.row b{font-size:14px}.row svg{width:34px;height:34px;padding:6px;border-radius:10px}article{gap:10px}.arrow{top:20%}.menu{top:0;right:4px}.menu a{padding:5px 3px}}
+@media(max-width:355px){.chooser button{font-size:12px}.menu a:first-child{display:none}.guide h4{font-size:14px}.guide h4 button{font-size:11px}}
+main{padding-top:0;background-size:100% 100%,100% auto}
+header{margin:0 auto;padding:32px 0 52px}
+header h1{position:relative;display:flex;align-items:center;font:bold italic clamp(65px,8.35vw,158px)/1 Arial;letter-spacing:-.07em;margin:0;color:#0c2850;filter:drop-shadow(0 3px 0 white);padding-left:.08em}
+header .bg{color:#1064bd}
+.lens{width:.82em;height:.82em;position:relative;display:grid;place-content:center;background:linear-gradient(145deg,#fff 22%,#d1efff 65%,#8bcafa);border:.055em solid #0e315b;box-shadow:inset 0 0 0 .025em white;line-height:.58;letter-spacing:0;padding:0 .06em .1em 0;border-radius:100%;margin-right:.016em;color:#0758ab}
+.lens:before{content:'';position:absolute;right:80%;top:80%;height:.44em;width:.125em;background:linear-gradient(#ffca14 22%,#102d50 22%);transform-origin:top;transform:rotate(44deg);border-radius:.04em}
+.flash{position:absolute;left:8%;width:94%;height:.27em;top:88%;z-index:-1}
+h3{font-size:clamp(19px,1.58vw,26px);padding:11px 4px;line-height:1.15;letter-spacing:-.025em}
+.guide{background:#f2f7fd;border:1px solid #d6e6f4;border-radius:16px;padding:15px 16px 18px;pointer-events:none;user-select:none;text-align:left}
+.guide h4{font-size:21px;margin:0;display:flex;justify-content:space-between;align-items:center}
+.guide h4 small{font-size:13px;font-weight:500;color:#45617e}
+.label{font-size:17px;font-weight:bold;display:flex;align-items:center;gap:8px;margin:14px 0 8px;line-height:1.2}
+.label u{border-radius:50%;background:#0b559e;color:white;font-size:14px;min-width:24px;height:24px;display:grid;place-items:center;text-decoration:none}
+.mock{background:white;border:1px solid #c2d7e9;border-radius:11px;padding:9px 12px;box-shadow:0 3px 7px #0047840a}
+.guide svg{width:24px;height:24px;fill:none;stroke:#0758ab;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.guide .pointer{position:absolute;width:24px;height:24px;right:7%;top:42%;filter:drop-shadow(0 2px 2px #122d5133)}
+.field,.chosen,.copy{position:relative}
+.region{padding:0 0 3px;font-size:14px;width:86%;margin:auto}
+.field{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #cdddea;font-weight:bold;color:#10294e}
+.field span{color:#005ab1}
+.pick>div{padding:4px 12px}
+.pick .chosen{color:#07539c;background:#dceeff;font-weight:bold}
+.pick .pointer{right:33%}
+.nationwide,.mapdemo{display:flex;align-items:center;justify-content:space-evenly;gap:9px;min-height:117px}
+.nationwide img,.mapdemo img{width:40%;height:auto;margin:0}
+.nationwide{color:#087652;font-weight:bold}
+.options{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:16px;font-weight:bold;text-align:center}
+.options>div{display:grid;justify-items:center;align-content:center;gap:4px;border:1px solid #cbdceb;background:white;border-radius:10px;height:100%;padding:9px 4px}
+.options i{font-size:13px;color:#496584}.options small,.mock small{font-weight:400;font-size:14px;color:#314968;line-height:1.2}
+.mapdemo img{width:34%}.mapdemo small{display:block;font-size:13px}
+.copy{display:flex;align-items:center;gap:7px;margin:6px 0;background:#057857;padding:7px;border-radius:7px;font-size:16px;font-weight:bold}
+.copy mark{background:#fff195;color:#112950;padding:2px}.copy svg{stroke:white;width:19px;height:19px}.copy .pointer{right:-2px;top:50%}
+.target .field{margin-top:5px;border:1px solid #92b8da;border-radius:7px;font-size:17px}
+.target .field span{font-size:14px;background:#dceeff;padding:4px 8px;border-radius:6px}
+.target .pointer{right:1%;top:58%}
+article{gap:13px}.arrow{top:46%}
+@media(max-width:800px){header{padding:38px 0 32px}header h1{font-size:15.5vw}main{background-size:100% 100%,auto 100%}}
+@media(max-width:650px){article{gap:10px}h3{font-size:18px;padding:9px 6px}.guide{padding:11px 9px 14px}.guide h4{font-size:18px}.guide h4 small{font-size:11px}.label{font-size:15px;margin-top:12px}.options{font-size:14px;gap:3px}.options small,.mock small{font-size:12px}.options i{font-size:11px}.region{width:91%;font-size:13px}.arrow{top:17%}.mapdemo{padding:6px;gap:4px}.copy,.target .field{font-size:14px}.target .field{padding:6px}.target .field span{font-size:12px}.mapdemo img{width:31%}.mapdemo small{font-size:11px}.nationwide{font-size:14px}.menu a:first-child{display:block}}
+@media(max-width:365px){h3{font-size:16px}.copy{font-size:12px}.target{padding:7px}.target .field{font-size:13px}.mapdemo img{width:27%}.options small{font-size:11px}.label{font-size:14px}}
+.copy span{font-size:.82em;color:white;font-weight:bold}.copy{gap:5px}.copy mark{white-space:nowrap}
+@media(max-width:440px){.mapdemo img{width:24%}.copy{font-size:13px}.mapdemo{padding:5px}}@media(max-width:365px){.mapdemo{flex-direction:column}.mapdemo img{width:32%}}
+
+main{padding-top:0}
+header{margin:auto;padding:clamp(60px,5.6vw,104px) 0 clamp(80px,7vw,138px)}
+section{width:min(96%,1710px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.55vw,30px);margin:auto;touch-action:auto}
+section article:not([data-pos]){grid-area:auto;transform:none;transition:none;visibility:visible;cursor:default;border:1px solid #9bbfdf;box-shadow:0 12px 32px #12385f20;display:grid;justify-content:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 4;gap:14px;align-content:stretch;min-width:0}
+.info h2{font-size:clamp(32px,3.04vw,55px);gap:14px}
+article .actions{display:flex;flex-direction:column}
+.actions .guide{flex:1}
+.info .maplink{min-height:134px}
+h3{font-size:clamp(17px,1.45vw,26px);display:grid;align-items:center}
+ul{font-size:clamp(14px,1.04vw,18px)}
+@media(min-width:1000px) and (max-width:1399px){
+article{padding:0 15px 16px}.info h2{margin:0 -15px 14px;gap:10px}
+.info h2 span{width:43px;height:43px;font-size:26px}
+.guide{padding:12px 10px}.guide h4{font-size:18px}.guide h4 small{font-size:12px}
+.mapdemo img{width:26%}.mapdemo{padding:7px;gap:3px}.copy{font-size:13px}
+.info .maplink{gap:9px;padding:8px;font-size:17px}.info .maplink img{width:37%}.target .field{font-size:15px}.target{padding:8px}.pair button+button{font-size:16px;padding-left:9px}.pair em{font-size:18px;padding:8px}
+.options small{font-size:13px}.label{font-size:15px}li{gap:4px}ul{gap:7px 4px;font-size:clamp(13px,1.1vw,16px)}
+}
+@media(max-width:999px){section{grid-template-columns:minmax(0,1fr);width:min(92%,550px);gap:28px}section article:not([data-pos]){grid-template-rows:auto;grid-row:auto;gap:12px}header{padding:54px 0 62px}h3{font-size:21px}}
+@media(max-width:650px){header{padding:55px 0 51px}.info h2{font-size:clamp(27px,8.4vw,41px)}h3{font-size:18px}ul{font-size:clamp(12px,3.35vw,15px)}.info .maplink{min-height:105px}section article:not([data-pos]){gap:10px}section{gap:23px}}
+.info a.maplink{display:grid;grid-template-columns:37% 1fr;gap:0;align-items:center;padding:0;overflow:hidden;background:linear-gradient(115deg,#11365e,#07589d);color:white;border:none;box-shadow:0 3px 8px #0e427125;height:134px;min-height:0;transition:box-shadow .2s,transform .2s}
+.info a.maplink img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 45%;mix-blend-mode:normal;filter:none;border-right:2px solid #ffffff47}
+.info a.maplink span{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:0 7%;font-size:clamp(18px,1.43vw,25px);letter-spacing:-.02em;line-height:1.13}
+.info a.maplink small{margin:0;color:#092944;display:inline-flex;align-items:center;gap:8px;background:#ffdb58;padding:8px 13px;border-radius:9px;font-size:16px;line-height:1.1;letter-spacing:0}
+.maplink svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.info a.maplink:hover{box-shadow:0 5px 16px #0a477751;transform:translateY(-2px);text-decoration:none}
+.info a.maplink:focus-visible{outline:3px solid #0074ed;outline-offset:3px}
+@media(max-width:650px){.info a.maplink{height:115px;margin:0}.info a.maplink span{font-size:17px;gap:7px}.info a.maplink small{font-size:14px;padding:7px 10px}}
+@media(max-width:355px){.info a.maplink span{font-size:15px}.info a.maplink small{font-size:13px;padding:7px}}
+</style><style>
+main#home{background:radial-gradient(ellipse 42% 18vw at 50% 9vw,#fff 15%,#ffffffcc 54%,transparent 100%),url(assets/asset-00.svg) top center/100% auto no-repeat,linear-gradient(#cceafc,#ebf7ff 19vw,#cfe6f5 26vw,#f6fbff 90%);}
+main#home[data-bg="2"]{background:radial-gradient(ellipse 47% 25vw at 50% 8vw,#fff 20%,#fafff9dd 53%,transparent),url(assets/asset-01.svg) top center/100% auto no-repeat,linear-gradient(125deg,#bfece3,#fff9dc 50%,#b5e7ee)}
+main#home[data-bg="3"]{background:radial-gradient(ellipse 43% 17vw at 50% 9vw,#fff 15%,#fffcf2cc 52%,transparent),linear-gradient(105deg,#7cc5ed77,#fff7ce66,#7d9cee88),url(assets/asset-02.webp) top center/100% auto no-repeat,#eef6ff}
+#themes{z-index:10;position:absolute;top:13px;left:2.6%;display:flex;align-items:center;font:bold 13px Arial;color:#153a60;gap:4px}
+#themes button{font-size:13px;border:1px solid #fff;background:#ffffffc9;border-radius:20px;padding:6px 10px}
+#themes button[aria-pressed=true]{background:#123d66;color:white}
+@media(max-width:800px){#themes{position:static;justify-content:center;padding:8px 0;background:#f2faff}main#home:not([data-bg="3"]){background-size:100% 220px,auto 235px,100% 100%}}
+.sheet .docpage{position:relative;width:var(--zoom,100%);margin:auto}
+.sheet .docpage>img:first-child{width:100%;display:block}
+.sheet .docpage img.samplemap{position:absolute;left:6.25%;top:15.8%;width:25.8%;height:11%;aspect-ratio:auto;object-fit:cover;object-position:center 47%;border-radius:5px}
+img[alt="Избран имот"]{object-fit:cover!important;border-radius:8px}
 </style>
-</head>
-<body>
-<a class="skip" href="#main">Към съдържанието</a>
-<header>
-<nav>
-<a href="/" class="brand"><span class="mark" aria-hidden="true">▱</span>eSpravki.bg</a>
-<div class="links"><a href="/">⌂ Начало</a><a href="#about">За нас</a></div>
-</nav>
-</header>
-<main id="main">
-<div class="test"><span id="availability" role="status" aria-live="polite">Проверяваме наличността на услугите…</span></div>
-<div class="cards" id="cards"></div>
-<p class="note">Крайни цени с включени такси</p>
-<ol class="process">
-<li>▤ Заявка</li>
-<li class="arrow" aria-hidden="true">→</li>
-<li>▣ Плащане</li>
-<li class="arrow" aria-hidden="true">→</li>
-<li>✉ Получаване по имейл</li>
-</ol>
-<div id="result" aria-live="polite"></div>
-<noscript><p class="note">За преглед на услугите е необходим JavaScript. За въпроси: elhovodocs@gmail.com</p></noscript>
-</main>
-<footer class="legal" id="about">
-<strong>За нас</strong>
+<style>
+html{color-scheme:light}
+#themes{position:relative;inset:auto;z-index:10;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid #d6e0eb;font:600 14px Arial,sans-serif}
+.theme-label{font-size:14px;color:#10294e}
+.theme-options{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#themes button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;border:1px solid #d9e3ed;background:#f8fbff;color:#25496d;padding:9px 11px;border-radius:8px;line-height:1;text-decoration:none}
+#themes button i{border-radius:50%;width:13px;height:13px;background:var(--sw);border:1px solid #71849c55;box-shadow:0 0 0 1px #fff}
+#themes button[aria-pressed=true]{color:white;background:#123d66;border-color:#123d66;box-shadow:0 2px 6px #123d6630}
+#themes small{font-weight:400;color:#64758a;font-size:12px}
+#themes button:focus-visible{outline:3px solid #2988e4;outline-offset:3px}
+main#home{min-height:calc(100svh - 61px);transition:background-color .2s}
+main#home[data-bg="4"]{
+background:radial-gradient(ellipse 42% 220px at 50% 130px,#fdfefe 0%,#d1e8faed 49%,transparent 100%),linear-gradient(180deg,#0e46787a,#061d3edd 36%,#0a264b 78%),url(assets/asset-02.webp) top center/cover no-repeat,#092d54;
+}
+main#home[data-bg="4"]>p,main#home[data-bg="4"]>footer{color:#fff}
+main#home[data-bg="4"]>footer i{color:#fbd173}
+main#home[data-bg="4"] .menu a{color:white}
+main#home[data-bg="5"]{background:radial-gradient(ellipse 60% 310px at 50% 10px,#fff 14%,#f8fbff 40%,transparent 100%),linear-gradient(#f3f8fc,#e8f0f8 70%,#f8fbff); }
+main#home[data-bg="5"] header{padding-bottom:clamp(35px,3.8vw,68px);padding-top:clamp(48px,4.2vw,80px)}
+main#home[data-bg="6"]{background:radial-gradient(ellipse 43% 17vw at 50% 125px,#fff 10%,#ffffffcc 58%,transparent), linear-gradient(120deg,#c8c0ebbf,#f3effaca 48%,#bee2efbb),url(assets/asset-02.webp) top center/100% auto no-repeat,linear-gradient(135deg,#d9d4ed,#ebf7fb)}
+main#home[data-bg="6"] header{padding-bottom:clamp(55px,5vw,100px)}
+.sheet .docpage[hidden]{display:none}
+@media(min-width:1000px){#themes button{font-size:14px}}
+@media(max-width:800px){#themes{padding:9px 8px;gap:7px}#themes button{font-size:12px;padding:8px 9px}#themes small{font-size:12px}main#home[data-bg="4"]{background-size:100% 220px,100% 100%,auto 230px,100% 100%;background-position:top center}main#home[data-bg="5"] header,main#home[data-bg="6"] header{padding:55px 0 48px}}
+@media(prefers-reduced-motion:reduce){main#home{transition:none}}
+</style>
+<link rel="stylesheet" href="sphere.css"><link rel="stylesheet" href="orbit-final.css"><style>
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:#fff;color:#123d66;padding:12px}.skip:focus{top:12px}
+.availability{max-width:1170px;margin:12px auto;text-align:center;padding:0 12px;color:#23486c;font-size:15px;font-weight:600}.availability:empty{display:none}
+#modal{width:min(580px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;background:#fff;padding:22px;box-shadow:0 20px 70px #112c4b50}
+#modal h2{clear:both;font-size:24px;color:#133b5e;margin-top:12px}
+#modal .modal-close{min-height:44px;background:#e6eff9;border:1px solid #b7cde0}
+#modal .field{display:block;font-weight:700;font-size:15px;margin-top:16px;color:#163958}
+#modal .field input{display:block;width:100%;margin-top:5px;border:1px solid #94b5d3;border-radius:8px;padding:10px;font:inherit;min-height:44px}
+#modal .check{display:flex;align-items:flex-start;gap:8px;margin:12px 0;font-size:14px;line-height:1.4;color:#163958}
+#modal .check input{width:19px;height:19px;flex:none;accent-color:#1268b5;margin:2px 0 0}
+#modal .check a{color:#0752a2;text-decoration:underline}
+#modal .status{color:#244466;background:#edf5ff;border-radius:8px;padding:10px}
+#modal .sample-preview{height:auto;max-height:none;width:100%;display:block;border:1px solid #c9daeb;margin-top:12px}
+#modal .sample-open{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:#0752a2}
+button:disabled{opacity:.55;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2174bc;outline-offset:3px}
+</style></head><body><a class="skip" href="#home">Към съдържанието</a><main id="home" data-bg="6"><header><h1 aria-label="eSpravki.bg"><span class="lens">e</span>Spravki<span class="bg">.bg</span><svg class="flash" viewBox="0 0 540 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#e89200" d="M0 25L325 3l-43 15 258-8-326 24 48-17Z"/><path fill="#ffcd18" d="M0 22L325 0l-43 15 258-8-326 23 48-17Z"/></svg></h1></header><div class="menu"><a href="#home">Начало</a><a href="#about">За нас</a></div><div class="shared-wrap" aria-labelledby="shared-heading"><div class="orbit-decoration" aria-hidden="true"></div>
+<div class="shared-sphere">
+<div class="sphere-heading"><div class="sphere-symbol" aria-hidden="true"><span></span></div><h2 id="shared-heading">Какво може да съдържа справката?</h2><p class="orbit-categories"><span>Имотни сделки</span><span>Тежести</span><span>Искови молби и решения</span></p></div>
+<div class="orbit-columns" aria-label="Видове вписвания"><ul class="orbit-list"><li>Покупко-продажби</li><li>Дарения и замени</li><li>Делби</li><li>Констативни актове</li><li>Завещания</li></ul><ul class="orbit-list"><li>Ипотеки</li><li>Подновени ипотеки</li><li>Възбрани</li><li>Право на строеж</li><li>Заличавания</li></ul><ul class="orbit-list"><li>Договори за наем</li><li>Аренда</li><li>Искови молби</li><li>Съдебни решения</li><li>Други вписани актове</li></ul></div><p class="sphere-note">Съдържанието зависи от намерените вписвания и вида на справката.</p>
+</div></div><div class="connection" aria-hidden="true"><div class="wire left"></div><div class="wire middle"></div><div class="wire right"></div><span class="joint"></span></div>
+<p id="availability" class="availability" role="status" aria-live="polite">Проверяваме наличността на услугите…</p><p id="result" class="availability" aria-live="polite"></p><section aria-label="Услуги"></section><noscript><p>За заявяване на услугата е необходим JavaScript.</p></noscript><p class="price-note">Крайни цени с включени такси</p><footer>Заявка <i>→</i> Плащане <i>→</i> Получаване по имейл</footer></main><div id="about">
+<b>За нас</b>
 <p>eSpravki.bg — информационна услуга за обработка на справки от регистри. Получаване по имейл до един работен ден след потвърдено плащане и достатъчни данни.</p>
 <p>Дрийм Лендс ЕООД · ЕИК 207081238 · гр. Ямбол, ул. „Търговска“ № 13, ет. 2 · <a href="mailto:elhovodocs@gmail.com">elhovodocs@gmail.com</a></p>
 <p><a href="/legal.html">Общи условия и лични данни</a> · <a href="/withdraw.html">Отказ от заявка</a></p>
 <p><a class="admin-entry" href="/admin.html">Административен вход</a></p>
 <p>© eSpravki.bg</p>
-</footer>
-<dialog id="modal" class="dialog" aria-labelledby="modal-title">
-<button class="close" type="button" aria-label="Затвори" id="modal-close">×</button>
-<div id="content"></div>
-</dialog>
-<script>
-const catalog=[{id:'regional',title:'Справка за лице / фирма',subtitle:'Избрана област',price:5,icon:'📍'},{id:'national',title:'Справка за лице / фирма',subtitle:'Всички области',price:9,icon:'📍'},{id:'property',title:'Справка за имот',subtitle:'',price:20,icon:'⌂'}];
-const acts=['Покупко-продажби','Дарения и замени','Делби','Констативни актове','Ипотеки','Подновяване на ипотеки','Възбрани','Договори за наем','Аренда','Право на строеж','Завещания','Искови молби','Съдебни решения','Заличавания','Други вписани актове'];
-const samples=[{src:'/samples/1.png',w:1191,h:1684,alt:'Демонстрационен образец на справка за лице в избрана област'},{src:'/samples/2.png',w:864,h:1221,alt:'Демонстрационен образец на справка за лице във всички области'},{src:'/samples/3.png',w:864,h:1221,alt:'Демонстрационен образец на справка за имот'}];
-const money=n=>n.toFixed(2).replace('.',',')+' €';
-const modal=document.getElementById('modal'), content=document.getElementById('content');
-let lastFocus=null;
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-function openModal(){lastFocus=document.activeElement;modal.showModal();const title=document.getElementById('modal-title');if(title){title.tabIndex=-1;title.focus()}}
-document.getElementById('modal-close').onclick=()=>modal.close();
-modal.addEventListener('close',()=>{if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus()});
-const cards=document.getElementById('cards');
-catalog.forEach((x,i)=>{
- const article=el('article','card');
- const head=el('div','head');
- const symbol=el('span','symbol',x.icon);symbol.setAttribute('aria-hidden','true');
- const h2=el('h2','',x.title);if(x.subtitle)h2.append(el('small','',x.subtitle));
- head.append(symbol,h2,el('span','price',money(x.price)));
- const list=el('ul','acts');acts.forEach(a=>list.append(el('li','',a)));
- const actions=el('div','actions');
- const exampleBtn=el('button','example','◉ Пример');exampleBtn.type='button';exampleBtn.onclick=()=>example(i);
- const orderBtn=el('button','primary','Заяви услуга');orderBtn.type='button';orderBtn.onclick=()=>order(i);
- actions.append(exampleBtn,orderBtn);
- article.append(head,el('div','listtitle','Какво може да съдържа справката?'),list,actions);
- cards.append(article);
-});
-function example(i){
- content.replaceChildren();
- const title=el('h2','','Примерна справка');title.id='modal-title';
- const img=el('img','preview');img.alt=samples[i].alt;img.src=samples[i].src;img.width=samples[i].w;img.height=samples[i].h;img.decoding='async';img.loading='lazy';
- const full=el('a','','Отвори PDF образеца');full.href='/samples/'+(i+1)+'.pdf';full.target='_blank';full.rel='noopener';
- content.append(title,img,el('p','','Демонстрационен образец с измислени данни.'),full);
- openModal();
+</div>
+<dialog id="modal" aria-labelledby="modal-title"><button type="button" class="modal-close" onclick="box.close()" aria-label="Затвори">Затвори ×</button><div id="content"></div></dialog>
+<script>const acts=['Покупко-продажби','Дарения и замени','Делби','Констативни актове','Ипотеки','Подновени ипотеки','Възбрани','Договори за наем','Аренда','Право на строеж','Завещания','Искови молби','Съдебни решения','Заличавания','Други вписани актове'];
+
+const lineIcons=[
+'M4 4h16v16H4z M8 8h8M8 12h5M8 16h3',
+'M21 10c0 5-9 12-9 12S3 15 3 10a9 9 0 1 1 18 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+'M2 5h20v14H2z M2 6l10 8L22 6',
+'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
+'M6 6h13v15H6z M3 17V3h12 M9 11h7 M9 15h5',
+'M3 4h18v16H3z M3 9h18 M6 15h4']
+function guide(i){
+ const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+ const person=icon('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0Z')
+ const firm=icon('M4 21V3H15V21M15 10H20V21H2M8 7H11M8 11H11M8 15H11M8 21V18H11V21')
+ const copy=icon('M9 8h12v13H9z M5 16H3V3h12V5')
+ const cursor='<svg class="pointer" viewBox="0 0 24 24" aria-hidden="true"><path fill="#122d51" stroke="white" d="M2 1L22 11L13 13L18 21L14 23L9 15L4 22Z"/></svg>'
+ const id='12345.678.901.2.4'
+ const prop='<div class="label"><u>1</u>Намерете имота на картата</div><a class="kais-guide-link" onclick="openKais(event,this)" target="_blank" rel="noopener" href="https://kais.cadastre.bg/bg/Map">Отвори карта</a><div class="mapdemo mock"><img src="'+mapPhoto+'" alt="Избран имот"><div><small>Пример за апартамент</small><div class="copy"><span>СОС</span><mark>'+id+'</mark>'+copy+cursor+'</div><small>Копирайте само номера с точките</small></div></div><div class="label"><u>2</u>Поставете или напишете идентификатора на имота тук</div><label class="entry-label" for="property-id">Кадастрален идентификатор</label><div class="entry-with-button"><input id="property-id" type="text" inputmode="decimal" autocomplete="off" placeholder="12345.678.901.2.4" required maxlength="60" pattern="[0-9]{5}([.][0-9]+){2,4}" title="Въведете кадастрален идентификатор с точки"><button type="button" class="paste-btn" onclick="pasteIdentifier()">Постави</button></div><small id="paste-note" aria-live="polite"></small>'
+ return '<div class="guide'+(i===1?' guide-compact':'')+'"><h4>Как да заявя?<small>Нагледен пример</small></h4>'+prop+'</div>'
+}
+const s=document.querySelector('section'),box=document.querySelector('dialog'),images=['assets/asset-03.webp','assets/asset-04.webp','assets/asset-05.svg'],title=['Избрана област','Всички области','Справка за имот'],cards=[],dots=[]
+const mapPhoto='assets/asset-13.webp';
+let active=0,start
+// The requested identifiers are submitted only after consent and checkout confirmation.
+const regions=['Благоевград','Бургас','Варна','Велико Търново','Видин','Враца','Габрово','Добрич','Кърджали','Кюстендил','Ловеч','Монтана','Пазарджик','Перник','Плевен','Пловдив','Разград','Русе','Силистра','Сливен','Смолян','София-град','Софийска област','Стара Загора','Търговище','Хасково','Шумен','Ямбол'];
+const pairFor=i=>'<div class="pair"><button type="button" '+(i===1?'id="scope-example" ':'')+'aria-label="Пример: '+title[i]+'" onclick="sample('+(i===1?'selectedScope':i)+')">Пример</button><button type="submit" disabled>Заяви услуга <em>'+[5,5,20][i]+',00 €</em></button></div>';
+const personCard=document.createElement('article');
+personCard.className='person-service';
+personCard.innerHTML='<div class="info"><h2><span>1</span><div>Справка за физическо<br>или юридическо лице</div></h2><div class="person-visual"><div><img src="'+images[1]+'" alt="Карта на всички области"><b>Всички области</b></div></div></div><form class="actions order-form" id="person-order" autocomplete="off"><div class="guide unified-guide"><h4>Как да заявя?<small>Изберете вариант</small></h4><div class="identification-options" role="group" aria-label="Начин на проверка"><div class="entry-option" data-scope="1"><label class="option-radio"><input type="radio" name="scope" value="1" checked><span class="option-content"><span class="option-title">Пълно ЕГН или ЕИК</span><span class="option-scope">Проверка във всички области</span></span></label><div class="scope-fields" id="nation-fields"><label class="entry-label" for="full-id">ЕГН или ЕИК</label><input id="full-id" type="text" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="Въведете пълния номер" required pattern="([0-9]{9}|[0-9]{10}|[0-9]{13})" title="Въведете пълен ЕГН или ЕИК без интервали"></div></div><div class="entry-option" data-scope="0"><label class="option-radio"><input type="radio" name="scope" value="0"><span class="option-content"><span class="option-title">Име, фамилия и първи 4 цифри от ЕГН</span><span class="option-scope">Проверка в избрана област</span></span></label><div class="scope-fields" id="region-fields" hidden><div class="entry-grid"><div><label class="entry-label" for="first-name">Име</label><input id="first-name" type="text" maxlength="60" placeholder="Име" required disabled></div><div><label class="entry-label" for="last-name">Фамилия</label><input id="last-name" type="text" maxlength="60" placeholder="Фамилия" required disabled></div><div><label class="entry-label" for="egn-prefix">Първи 4 цифри от ЕГН</label><input id="egn-prefix" type="text" inputmode="numeric" maxlength="4" placeholder="0000" pattern="[0-9]{4}" required disabled></div><div><label class="entry-label" for="region-choice">Област</label><select id="region-choice" required disabled><option value="">Изберете област</option>'+regions.map(r=>'<option>'+r+'</option>').join('')+'</select></div></div></div></div></div></div>'+pairFor(1)+'</form>';
+const propertyCard=document.createElement('article');
+propertyCard.className='property-service';
+propertyCard.innerHTML='<div class="info"><h2><span>2</span><div>Справка за имот</div></h2><div class="property-visual"><img draggable="false" alt="Илюстрация на кадастрален план с избран имот" src="'+images[2]+'"><b>Избран имот</b></div></div><form class="actions order-form" id="property-order" autocomplete="off">'+guide(2)+pairFor(2)+'</form>';
+s.append(personCard,propertyCard);
+let selectedScope=1;
+function selectScope(i){
+ selectedScope=i;
+ personCard.querySelectorAll('.entry-option').forEach(el=>{
+  const active=Number(el.dataset.scope)===i;
+  el.classList.toggle('selected',active);
+  const fields=el.querySelector('.scope-fields');
+  fields.hidden=!active;
+  fields.querySelectorAll('input,select').forEach(field=>field.disabled=!active);
+  el.querySelector('input[type=radio]').checked=active;
+ });
+ personCard.querySelector('#scope-example').setAttribute('aria-label','Пример: '+title[i]);
+}
+personCard.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>selectScope(Number(r.value))));
+selectScope(1);
+document.querySelector('#person-order').addEventListener('submit',e=>{e.preventDefault();openCheckout(selectedScope)});
+document.querySelector('#property-order').addEventListener('submit',e=>{e.preventDefault();openCheckout(2)});
+async function pasteIdentifier(){
+ const input=document.querySelector('#property-id'),note=document.querySelector('#paste-note');
+ input.focus();
+ try{
+  const value=(await navigator.clipboard.readText()).trim();
+  if(/^[0-9]{5}([.][0-9]+){2,4}$/.test(value)&&value.length<=60){input.value=value;note.textContent='Идентификаторът е поставен.'}
+  else {note.textContent='Копирайте само номера с точките и го поставете тук.'}
+ }catch(e){note.textContent='Поставете номера с Ctrl+V или от менюто на телефона.'}
+}
+function openKais(e,a){
+ if(e.ctrlKey||e.metaKey||e.shiftKey||innerWidth<900)return;
+ let w=Math.min(screen.availWidth-48,1150),h=Math.min(screen.availHeight-90,830);
+ const popup=window.open("about:blank","_blank","popup,width="+w+",height="+h+",left="+Math.max(0,Math.round(screenX+(outerWidth-w)/2))+",top="+Math.max(0,Math.round(screenY+(outerHeight-h)/2)));
+ if(popup){popup.opener=null;popup.location.replace(a.href);e.preventDefault()}
 }
 
-let ready=false;
-const regions='Благоевград,Бургас,Варна,Велико Търново,Видин,Враца,Габрово,Добрич,Кърджали,Кюстендил,Ловеч,Монтана,Пазарджик,Перник,Плевен,Пловдив,Разград,Русе,Силистра,Сливен,Смолян,София-град,Софийска област,Стара Загора,Търговище,Хасково,Шумен,Ямбол'.split(',');
-function order(i){
- const x=catalog[i];
+const catalog=[{id:'regional',subtitle:'Избрана област',price:5},{id:'national',subtitle:'Всички области',price:5},{id:'property',subtitle:'По кадастрален идентификатор',price:20}];
+const content=document.getElementById('content');
+const modal=box;
+const money=n=>n.toFixed(2).replace('.',',')+' €';
+let ready=false,lastFocus=null;
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function openModal(){lastFocus=document.activeElement;modal.showModal();const title=document.getElementById('modal-title');if(title){title.tabIndex=-1;title.focus()}}
+modal.addEventListener('close',()=>{content.replaceChildren();if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus()});
+function sample(i){
  content.replaceChildren();
- const title=el('h2','',x.title);title.id='modal-title';
- content.append(title);
- if(!ready){if(x.subtitle)content.append(el('p','',x.subtitle+' · '+money(x.price)));else content.append(el('p','',money(x.price)));content.append(el('p','','Онлайн заявките ще бъдат достъпни скоро.'));openModal();return;}
- content.append(el('p','',(x.subtitle?x.subtitle+' · ':'')+money(x.price)));
+ const heading=el('h2','','Примерна справка');heading.id='modal-title';
+ const intro=el('p','','Какво получавате: '+(i===2?'справка за имот':'справка за физическо или юридическо лице — '+catalog[i].subtitle.toLowerCase())+'.');
+ const img=el('img','sample-preview');img.alt='Демонстрационен образец с измислени данни';img.src='/samples/'+(i+1)+'.png';img.decoding='async';
+ const full=el('a','sample-open','Отвори целия PDF образец');full.href='/samples/'+(i+1)+'.pdf';full.target='_blank';full.rel='noopener';
+ content.append(heading,intro,full,img);openModal();
+}
+function openCheckout(i){
+ if(!ready)return;
+ const x=catalog[i],description=i===2?'Справка за имот':'Справка за физическо или юридическо лице';
+ const get=id=>document.getElementById(id).value.trim();
+ let details;
+ if(i===2){details={subjectType:'property',subject:get('property-id')}}
+ else if(i===1){const subject=get('full-id');details={subjectType:subject.length===10?'person':'company',subject}}
+ else{const name=get('first-name')+' '+get('last-name');details={subjectType:'name',subject:get('egn-prefix'),name,region:get('region-choice')}}
+ content.replaceChildren();
+ const checkout=el('div','checkout'),heading=el('h2','','Плащане');heading.id='modal-title';
+ const summary=el('div','checkout-summary');summary.append(el('b','',description),el('span','',x.subtitle),el('span','','Общо с включени такси'),el('strong','checkout-total',money(x.price)));
  const form=el('form');form.id='form';
- if(i===0){
-  const label=el('label','field','Област');
-  const select=el('select');select.name='region';select.required=true;
-  select.append(new Option('Изберете област',''));
-  regions.forEach(r=>select.append(new Option(r,r)));
-  label.append(select);form.append(label);
- }
- if(i===2){
-  const label=el('label','field','Кадастрален идентификатор');
-  const input=el('input');input.name='subject';input.required=true;input.maxLength=60;input.placeholder='00000.0.0';input.autocomplete='off';
-  label.append(input);form.append(label);
- }else{
-  const typeLabel=el('label','field','Вид справка');
-  const type=el('select');type.name='subjectType';type.id='subjectType';
-  type.append(new Option('Физическо лице — ЕГН','person'),new Option('Фирма — ЕИК','company'),new Option('Три имена и първите 4 цифри от ЕГН','name'));
-  typeLabel.append(type);
-  const nameField=el('label','field','Три имена');nameField.id='nameField';nameField.hidden=true;
-  const name=el('input');name.name='name';name.maxLength=120;name.disabled=true;name.autocomplete='name';
-  nameField.append(name);
-  const subjectLabel=el('label','field');
-  const subjectCaption=el('span','','ЕГН');subjectCaption.id='subjectLabel';
-  const subject=el('input');subject.name='subject';subject.id='subject';subject.required=true;subject.inputMode='numeric';subject.pattern='[0-9]{10}';subject.maxLength=10;subject.autocomplete='off';
-  subjectLabel.append(subjectCaption,subject);
-  form.append(typeLabel,nameField,subjectLabel);
- }
  const emailLabel=el('label','field','Имейл за готовия PDF');
- const email=el('input');email.name='email';email.type='email';email.required=true;email.maxLength=254;email.autocomplete='email';
- emailLabel.append(email);form.append(emailLabel);
+ const email=el('input');email.name='email';email.type='email';email.required=true;email.maxLength=254;email.autocomplete='email';emailLabel.append(email);form.append(emailLabel);
  const checks=[
-  ['authority','Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни.'],
-  ['terms',null],
-  ['start','Изрично желая изпълнението да започне преди изтичането на 14-дневния срок за отказ.'],
-  ['ack','Разбирам, че след пълно изпълнение на услугата губя правото си на отказ.']
+ ['authority','Потвърждавам, че имам законово основание да заявя справката и да предоставя необходимите данни.'],
+ ['terms',null],
+ ['start','Изрично желая изпълнението да започне преди изтичането на 14-дневния срок за отказ.'],
+ ['ack','Разбирам, че след пълно изпълнение на услугата губя правото си на отказ.']
  ];
  checks.forEach(([name,text])=>{
-  const label=el('label','check');
-  const box=el('input');box.name=name;box.type='checkbox';box.required=true;
-  label.append(box);
-  if(name==='terms'){
-   const span=el('span');
-   span.append('Запознат съм с ');
-   const a=el('a','','условията и политиката за личните данни');a.href='/legal.html';a.target='_blank';a.rel='noopener';
-   span.append(a,'.');
-   label.append(span);
-  }else label.append(text);
+  const label=el('label','check'),check=el('input');check.name=name;check.type='checkbox';check.required=true;label.append(check);
+  if(name==='terms'){const span=el('span');span.append('Запознат съм с ');const a=el('a','','условията и политиката за личните данни');a.href='/legal.html';a.target='_blank';a.rel='noopener';span.append(a,'.');label.append(span)}else label.append(text);
   form.append(label);
  });
  const status=el('p','status','Получаване до 1 работен ден след потвърдено плащане.');status.id='formstatus';status.setAttribute('role','status');
- const submit=el('button','primary full','Поръчай и плати · '+money(x.price));submit.type='submit';
- form.append(status,submit);
- content.append(form);
- openModal();
- const type=document.getElementById('subjectType');
- if(type)type.onchange=()=>{const t=type.value, input=document.getElementById('subject'),name=document.querySelector('[name=name]');input.value='';input.maxLength=t==='company'?13:t==='name'?4:10;input.pattern=t==='company'?'[0-9]{9}|[0-9]{13}':t==='name'?'[0-9]{4}':'[0-9]{10}';document.getElementById('subjectLabel').textContent=t==='company'?'ЕИК':t==='name'?'Първи 4 цифри от ЕГН':'ЕГН';document.getElementById('nameField').hidden=t!=='name';name.disabled=t!=='name';name.required=t==='name';};
- const requestId=crypto.randomUUID();
- form.onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.target.querySelector('button[type=submit]'),status=document.getElementById('formstatus');btn.disabled=true;status.textContent='Подготвяме плащането…';try{const r=await fetch('/api/live-order?action=checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:x.id,region:f.get('region'),email:f.get('email'),subjectType:i===2?'property':f.get('subjectType'),subject:f.get('subject'),name:f.get('name'),start:f.get('start')==='on',ack:f.get('ack')==='on',terms:f.get('terms')==='on',authority:f.get('authority')==='on',requestId})});const v=await r.json();if(!r.ok||!v.url)throw Error(v.error||'Грешка');const link=new URL(v.url);if(link.protocol!=='https:'||link.hostname!=='checkout.stripe.com')throw Error('Невалиден адрес');location.assign(link.href)}catch(err){status.textContent=err.message;btn.disabled=false}};
+ const submit=el('button','checkout-pay','Поръчай и плати · '+money(x.price));submit.type='submit';form.append(status,submit);
+ const back=el('button','checkout-back','Назад към заявката');back.type='button';back.onclick=()=>modal.close();
+ checkout.append(heading,summary,form,back);content.append(checkout);openModal();
+ let requestId=crypto.randomUUID(),lastEmail=null;
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!ready||submit.disabled)return;
+  const f=new FormData(form),currentEmail=f.get('email');if(lastEmail!==null&&lastEmail!==currentEmail)requestId=crypto.randomUUID();lastEmail=currentEmail;
+  submit.disabled=true;back.disabled=true;status.textContent='Подготвяме плащането…';
+  try{
+   const r=await fetch('/api/live-order?action=checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:x.id,...details,email:currentEmail,start:f.get('start')==='on',ack:f.get('ack')==='on',terms:f.get('terms')==='on',authority:f.get('authority')==='on',requestId})});
+   const v=await r.json();if(!r.ok||!v.url)throw Error(v.error||'Грешка при подготовка на плащането.');
+   const link=new URL(v.url);if(link.protocol!=='https:'||link.hostname!=='checkout.stripe.com')throw Error('Невалиден адрес за плащане');
+   location.assign(link.href);
+  }catch(err){status.textContent=err.message;submit.disabled=false;back.disabled=false}
+ };
 }
-(async()=>{try{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),8000);const h=await (await fetch('/api/live-order?action=health',{cache:'no-store',signal:ctrl.signal})).json();clearTimeout(timer);ready=h.ready===true;document.getElementById('availability').textContent=ready?'Онлайн заявки — изпълнение до 1 работен ден.':'Онлайн заявките ще бъдат достъпни скоро.';const p=new URLSearchParams(location.search),result=document.getElementById('result');if(p.has('cancelled'))result.textContent='Плащането е прекъснато.';if(p.has('session_id')){const sid=p.get('session_id');history.replaceState(null,'',location.pathname);for(let i=0;i<8;i++){const r=await fetch('/api/live-order?action=status&session_id='+encodeURIComponent(sid),{cache:'no-store'});const v=await r.json();result.textContent=v.orderStatus==='paid'?'Плащането е потвърдено. Ще получите потвърждение по имейл.':v.error||'Проверяваме плащането…';if(v.orderStatus==='paid'||!r.ok)break;await new Promise(r=>setTimeout(r,1500))}}}catch{document.getElementById('availability').textContent='Онлайн заявките ще бъдат достъпни скоро.'}})();
-</script>
-</body>
-</html>
+function setReady(isReady){
+ ready=isReady===true;
+ document.getElementById('availability').textContent=ready?'Онлайн заявки — изпълнение до 1 работен ден.':'Онлайн заявките ще бъдат достъпни скоро. Моля, не въвеждайте лични данни, докато услугите не са активни.';
+ document.querySelectorAll('.order-form button[type=submit]').forEach(b=>b.disabled=!ready);
+}
+(async()=>{
+ try{
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+  const h=await (await fetch('/api/live-order?action=health',{cache:'no-store',signal:ctrl.signal})).json();clearTimeout(timer);setReady(h.ready===true);
+ }catch{setReady(false)}
+ const p=new URLSearchParams(location.search),result=document.getElementById('result');
+ if(p.has('cancelled'))result.textContent='Плащането е прекъснато.';
+ if(p.has('session_id')){
+  const sid=p.get('session_id');history.replaceState(null,'',location.pathname);
+  try{for(let i=0;i<8;i++){const r=await fetch('/api/live-order?action=status&session_id='+encodeURIComponent(sid),{cache:'no-store'});const v=await r.json();result.textContent=v.orderStatus==='paid'?'Плащането е потвърдено. Ще получите потвърждение по имейл.':v.error||'Проверяваме плащането…';if(v.orderStatus==='paid'||!r.ok)break;await new Promise(r=>setTimeout(r,1500))}}catch{result.textContent='Не успяхме да проверим плащането. Свържете се с нас при необходимост.'}
+ }
+})();
+</script></body></html>

@@ -22,7 +22,7 @@ export function validateOrder(b){
  if(b.service==='property'){if(b.subjectType!=='property'||!/^\d{5}\.\d+\.\d+(?:\.\d+){0,2}$/.test(subject)||subject.length>60)return null;}
  else if(b.subjectType==='person'){if(!/^\d{10}$/.test(subject))return null;}
  else if(b.subjectType==='company'){if(!/^(\d{9}|\d{13})$/.test(subject))return null;}
- else if(b.subjectType==='name'){if(!/^\d{4}$/.test(subject)||name.length>120||name.split(/\s+/).length<3||!/^\p{L}[\p{L}\p{M} .'-]+$/u.test(name))return null;value=name+' / '+subject;}
+ else if(b.subjectType==='name'){if(b.service!=='regional'||!/^\d{4}$/.test(subject)||name.length>120||name.split(/\s+/).length<2||!/^\p{L}[\p{L}\p{M} .'-]+$/u.test(name))return null;value=name+' / '+subject;}
  else return null;
  return {service:b.service,email:b.email.trim(),region:b.service==='regional'?b.region:null,subjectType:b.subjectType,subject:value,start:true,ack:true,terms:true,authority:true,consentVersion:'live-v1'};
 }
@@ -39,7 +39,7 @@ function sameCheckout(order,details,body){
  return order&&details&&order.service===body.service&&details.email===body.email&&details.subject===body.subject&&details.subjectType===body.subjectType&&(details.region||null)===(body.region||null);
 }
 async function checkoutUrl(sql,order,details,env,deps){
- const session=await deps.createLiveSession({...details,id:order.id,service:order.service},env);
+ const session=await deps.createLiveSession({...details,id:order.id,service:order.service,amount:order.amount},env);
  if(order.session_id&&order.session_id!==session.id)throw Error('Checkout session mismatch');
  if(!order.session_id)await sql`UPDATE espravki_live_orders SET session_id=${session.id} WHERE id=${order.id} AND session_id IS NULL`;
  return session.url;
